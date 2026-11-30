@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXORA Assistant · RADUGA KDR</title>
+<meta name="description" content="NEXORA Assistant: учёт остановок, выпуска и брака, сопоставление данных станка и мастера, прогноз срыва плана">
+<meta name="theme-color" content="#0D1015">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<style>
+:root{--bg:#0D1015;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Manrope,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#F5F7FA;background:radial-gradient(900px 500px at 85% -10%,rgba(16,185,129,.14),transparent),radial-gradient(700px 500px at 0 100%,rgba(16,185,129,.09),transparent),#0D1015;background-attachment:fixed}
+.glass{background:#161B24;border:1px solid #2A3241;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:all .3s ease}
+.lift:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(0,0,0,.5)}
+.kpi{font-weight:800;letter-spacing:-.03em;line-height:1}
+.hatch{background:repeating-linear-gradient(135deg,rgba(245,158,11,.6) 0 5px,rgba(245,158,11,.14) 5px 10px)}
+@keyframes fx{from{transform:scaleX(0);opacity:0}}
+@keyframes up{from{transform:translateY(48px);opacity:0}}
+@keyframes fd{from{transform:translateY(8px);opacity:0}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(229,100,91,.7)}50%{box-shadow:0 0 0 7px rgba(229,100,91,0)}}@keyframes ringg{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.7)}50%{box-shadow:0 0 0 7px rgba(16,185,129,0)}}.spark{animation:ringg 1.1s infinite}
+@keyframes risk{0%,100%{box-shadow:0 0 0 0 rgba(229,100,91,.55)}50%{box-shadow:0 0 36px 4px rgba(229,100,91,.35)}}
+@keyframes bl{50%{opacity:0}}
+.fillx{transform-origin:left;animation:fx .9s cubic-bezier(.2,.8,.2,1) both}
+.slide-up{animation:up .45s cubic-bezier(.2,.8,.2,1)}
+.fade{animation:fd .5s ease-out}
+.seg-red{position:relative}
+.seg-red::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.seg-red:hover::after{animation:ring 1.1s infinite}
+.spark{animation:ring 1.1s infinite}
+.risk{animation:risk 1.6s ease-in-out infinite}
+.caret::after{content:"";display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-2px;background:#10B981;animation:bl 1s steps(1) infinite}
+select option{background:#0D1015}
+
+.ws{background:#0D1015;min-height:100vh}
+.ws .glass{background:#161B24;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:#2A3241;border-radius:12px;box-shadow:none}
+.ws .lift:hover{transform:none;box-shadow:none;border-color:#3A4458}
+.ws .fillx{animation:none}
+@keyframes dr{from{transform:translateX(24px);opacity:0}}
+.drw{animation:dr .2s ease-out}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:#0D1015}
+
+
+
+
+:root{color-scheme:dark!important}
+body{color:#F5F7FA;background:#0D1015!important}
+.glass,.ws .glass{background:#161B24!important;border:1px solid #2A3241!important;border-radius:16px!important;box-shadow:0 1px 2px rgba(0,0,0,.05),0 10px 28px rgba(0,0,0,.04)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass:hover,.ws .lift:hover{border-color:#4A5568!important;box-shadow:0 10px 30px rgba(0,0,0,.09)!important}
+.lift:hover{transform:translateY(-2px)}.ws .lift:hover{transform:none}
+.rounded-lg{border-radius:14px!important}.rounded-xl{border-radius:16px!important}
+.text-slate-500,.text-slate-400{color:#B0B8C4!important}.text-slate-300{color:#D5DAE2!important}.text-slate-200{color:#F5F7FA!important}
+.text-emerald-400{color:#10B981!important}.text-amber-300{color:#F59E0B!important}.text-red-300,.text-red-400{color:#F87171!important}
+.bg-emerald-500{background:#10B981!important}.bg-emerald-500\/80{background:rgba(16,185,129,.85)!important}.text-slate-950{color:#04110C!important}
+.bg-slate-400\/60{background:#8B95A5!important}.bg-slate-900{background:#0E2B22!important;color:#fff!important}
+.bg-white\/5{background:#1B212C!important}.bg-white\/10{background:#2A3241!important}.bg-white\/80{background:#F5F7FA!important}.bg-white\/15{background:#2A3241!important}
+.hover\:bg-white\/5:hover,.hover\:bg-white\/10:hover{background:#212836!important}
+.border-white\/10,.border-white\/5,.border-white\/15,.border-white\/30{border-color:#2A3241!important}
+.bg-black\/20,.bg-black\/30{background:#161B24!important}.bg-black\/60{background:rgba(0,0,0,.4)!important}
+.kpi,h1{text-shadow:none!important}
+.dkcard{background:#0E2B22!important;border-color:#0E2B22!important;color:#fff}
+.dkcard text{fill:#fff}.dkcard circle:first-child{stroke:#134A38}.dkcard .text-slate-400{color:#9FE3C8!important}
+input:focus,select:focus{border-color:#10B981!important;box-shadow:0 0 0 3px rgba(16,185,129,.12)!important}
+input::placeholder{color:#8B95A5}
+::selection{background:rgba(16,185,129,.2)}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#3A4458;border-radius:9px}
+.hatch{background:repeating-linear-gradient(135deg,rgba(245,158,11,.75) 0 5px,rgba(245,158,11,.2) 5px 10px)}
+
+button{min-height:44px;min-width:44px}
+.grid>*{min-width:0}
+.truncate{min-width:0}
+.role-p{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,#161B24),#161B24);border:1px solid rgba(255,255,255,.1);border-radius:1.5rem}.role-p:hover,.role-p:focus-visible{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 24%,#161B24),#161B24)}.role-p:focus-visible{outline-offset:-6px}.fl:focus-within{outline:3px solid #10B981;outline-offset:2px}@media(min-width:768px){.role-p{border:0;border-radius:0}}
+@media(max-width:480px){body .kpi.text-4xl{font-size:2.25rem}body .kpi.text-5xl{font-size:2.5rem}body .kpi.text-6xl{font-size:2.75rem}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #10B981;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{font-variant-numeric:tabular-nums;color:#F5F7FA;background:#0D1015!important}
+.kpi,.tabular-nums{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi{color:#fff;font-weight:800}
+.kpi.text-2xl{font-size:2rem}.kpi.text-3xl{font-size:2.5rem}.kpi.text-4xl{font-size:3rem}.kpi.text-5xl{font-size:3.75rem}
+@media(min-width:768px){.kpi.md\:text-6xl{font-size:4.5rem}}
+.gap-2{gap:.75rem!important}.gap-3{gap:1rem!important}
+select,input:not([type=checkbox]){min-height:46px}
+select option{background:#161B24;color:#fff}
+.bg-white{background:#161B24!important}
+.bg-slate-900{background:#0A0D12!important;color:#fff!important;border:1px solid #2A3241}
+.bg-black\/60{background:rgba(0,0,0,.65)!important}
+.glass,.ws .glass{box-shadow:none!important}
+.glass:hover,.ws .lift:hover{border-color:#3A4458!important;box-shadow:none!important}
+.dkcard{background:#0E2B22!important;border-color:#10B981!important}
+.glass.st-stop{border:2px solid #EF4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.22)!important;background:#1F1418!important}
+.glass.st-warn{border:2px solid #F59E0B!important;box-shadow:0 0 0 3px rgba(245,158,11,.2)!important}
+.glass.st-idle{border:2px dashed #8B95A5!important}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript><p style="padding:24px">Для работы NEXORA Assistantа включите JavaScript.</p></noscript>
+<script>
+const {useState,useEffect}=React;
+const h=React.createElement;
+const RED='#EF4444',OK='#10B981',WARN='#F59E0B',IDLE='#8B95A5';
+
+/* ---------- Иконки (inline SVG) ---------- */
+const PATHS={
+ hammer:'M13 3l8 8-3 3-8-8z M4 20L14.5 9.5',
+ chart:'M3 3v18h18 M7 15l4-5 3 3 5-7',
+ alert:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 8v5 M12 16v.5',
+ spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z',
+ down:'M12 4v11 M7 11l5 5 5-5 M5 20h14',
+ out:'M7 17L17 7 M9 7h8v8',
+ live:'M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M7.5 7.5a6.4 6.4 0 0 0 0 9 M16.5 7.5a6.4 6.4 0 0 1 0 9',
+ swap:'M7 7h13l-3-3 M17 17H4l3 3',
+ check:'M5 12l5 5 9-10',
+ chev:'M6 9l6 6 6-6',
+ back:'M15 6l-6 6 6 6',
+ clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2',
+ x:'M6 6l12 12 M18 6L6 18',
+ menu:'M4 7h16 M4 12h16 M4 17h16',
+ home:'M4 11l8-7 8 7 M6 10v10h12V10',
+ box:'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8',
+ book:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 8h7 M8 12h7',
+ phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z',
+ gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M5.6 18.4l2.1-2.1 M16.3 7.7l2.1-2.1',
+ plus:'M12 5v14 M5 12h14',
+ trash:'M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13'
+};
+const Ic=({n,c='w-5 h-5'})=>h('svg',{className:c,viewBox:'0 0 24 24',fill:n==='spark'?'currentColor':'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},h('path',{d:PATHS[n]}));
+
+const LogoRaduga=({s=48})=>h('svg',{width:s,height:s,viewBox:'0 0 48 48'},
+  h('rect',{width:48,height:48,rx:12,fill:'#10B981'}),
+  [16,11,6].map((r,i)=>h('path',{key:i,d:`M${24-r} 34a${r} ${r} 0 0 1 ${2*r} 0`,fill:'none',stroke:'#161B24',strokeWidth:3,strokeLinecap:'round',opacity:1-i*.25})));
+const LogoTeam=({s=48})=>h('svg',{width:s,height:s,viewBox:'0 0 48 48'},
+  h('path',{d:'M24 4l17 10v20L24 44 7 34V14z',fill:'none',stroke:IDLE,strokeWidth:2.5,strokeLinejoin:'round'}),
+  h('path',{d:'M16 28l5-9 4 6 3-4 4 7',fill:'none',stroke:OK,strokeWidth:3,strokeLinecap:'round',strokeLinejoin:'round'}));
+
+/* ---------- Базовые элементы ---------- */
+const Dot=({c,s=10})=>h('span',{className:'inline-block animate-pulse rounded-full',style:{width:s,height:s,background:c,boxShadow:`0 0 12px ${c}`}});
+const Card=({cls='',children})=>h('div',{className:'glass lift p-6 '+cls},children);
+const BTN={
+ red:'bg-[#10B981] text-[#04110C] shadow-[0_8px_24px_rgba(16,185,129,.35)] hover:bg-[#34D399] hover:shadow-[0_12px_32px_rgba(16,185,129,.5)]',
+ ok:'bg-emerald-500 text-slate-950 shadow-[0_0_24px_rgba(16,185,129,.5)] hover:shadow-[0_0_40px_rgba(16,185,129,.85)]'
+};
+const Btn=({k,ic,onClick,children})=>h('button',{onClick,className:'inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 '+(BTN[k]||'border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10')},ic&&h(Ic,{n:ic,c:'w-4 h-4'}),children);
+const Page=({children})=>h('main',{className:'mx-auto max-w-7xl px-5 py-8 md:px-8 fade'},children);
+const Head=({title,sub,children})=>h('header',{className:'mb-8 flex flex-wrap items-center justify-between gap-4'},
+  h('div',{className:'flex items-center gap-4'},h(LogoRaduga,{s:44}),h('div',null,h('h1',{className:'text-2xl font-extrabold tracking-tight md:text-3xl'},title),sub)),
+  h('div',{className:'flex flex-wrap items-center gap-3'},children));
+const FIELD='rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 outline-none transition-all duration-300 hover:bg-white/10 focus:border-white/30';
+
+/* ---------- Данные ---------- */
+// [старт (мин от 08:00), длительность, тип, подпись, индекс остановки]
+/* Данные смены: по умолчанию демо TPA-01, либо загруженный CSV (localStorage ws.shift) */
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function loadShift(){try{const v=JSON.parse(localStorage.getItem('ws.shift')||'null');return v&&Array.isArray(v.segs)&&Array.isArray(v.stops)&&v.len>0&&v.plan>0?v:null}catch(e){return null}}
+const SH=loadShift(),T0=SH?SH.start:480,LEN=SH?SH.len:480,PLAN=SH?SH.plan:1500,SRC=SH?'файл CSV «'+SH.name+'»':'демо-данные TPA-01';
+const SEGS=SH?SH.segs:[[0,100,'w','Работа'],[100,30,'r','Остановка',0],[130,110,'w','Работа'],[240,30,'b','Перерыв'],[270,50,'w','Работа'],[320,30,'h','Переналадка'],[350,45,'w','Работа'],[395,30,'r','Остановка',1],[425,55,'w','Работа']];
+const SC={w:'bg-emerald-500/80',r:'bg-[#EF4444]',b:'bg-slate-400/60',h:'hatch'};
+const fmt=m=>{const t=T0+m;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')};
+const REASONS=['Поломка','Переналадка','Ожидание сырья','Иное'];
+const BADGE={'Поломка':'border-[#EF4444]/50 bg-[#EF4444]/15 text-[#F87171]','Переналадка':'border-amber-500/50 bg-amber-500/15 text-amber-300','Ожидание сырья':'border-amber-500/50 bg-amber-500/15 text-amber-300','Иное':'border-slate-400/40 bg-slate-400/10 text-slate-300'};
+const STOPS=SH?SH.stops:[{t:'09:40–10:10',machine:'Зафиксировано падение давления в контуре',master:'Устранили течь, после проверки запустились'},{t:'14:35–15:05',machine:'Датчик подачи: материал на линии отсутствует',master:'Плановая переналадка на другой формат'}];
+const ST={work:['В работе',OK],stop:['Остановка',RED],break:['Перерыв',IDLE],setup:['Переналадка',WARN]};
+const PC={w:OK,r:RED,b:IDLE,h:WARN};
+// станок, смена, OEE, статус, шаблон дня (24 ячейки по 20 мин)
+const ROWS=[
+ ['TPA-01','S01',76,'work','wwwwwrrwwwwwbbwwhwwwwrrw'],['TPA-02','S01',64,'stop','wwwrrrwwwrrwwbbwwrrrrwww'],
+ ['TPA-03','S01',83,'work','wwwwwwwwwwwwbbwwwwhhwwww'],['TPA-04','S01',91,'break','wwwwwwwwwwwwbbwwwwwwwwww'],
+ ['TPA-05','S01',68,'setup','wwwwhhhhwwwwbbwwwrrwwwww'],['TPA-06','S01',58,'stop','wwrrrrwwwrrrwwbbwrrrrwww'],
+ ['TPA-01','S02',88,'work','wwwwwwwwwwwwbbwwwwwwwwww'],['TPA-02','S02',72,'work','wwwwwrwwwwwwbbwwwhwwwwww'],
+ ['TPA-03','S02',66,'stop','wwwwrrwwwwwwbbwwwwrrrrww']
+];
+const MACH=['Все',...new Set(ROWS.map(r=>r[0]))];
+const RECS=[
+ {ic:'clock',t:'Перенести переналадку',d:'Плановую переналадку сдвинуть на конец смены — сохранится около 40 шт выпуска.',gain:'+40 шт'},
+ {ic:'alert',t:'Проверить давление в контуре',d:'Давление на 6% ниже нормы: риск повторной остановки. Осмотр займёт около 10 минут.',gain:'−30 мин простоя'},
+ {ic:'chart',t:'Запросить сырьё заранее',d:'Заказать материал со склада до 14:30 — это исключит повторный простой по подаче.',gain:'+55 шт'}
+];
+
+/* ---------- Таймлайн ---------- */
+const Legend=()=>h('div',{className:'flex flex-wrap gap-4 text-xs text-slate-400'},
+  [['Работа',OK],['Остановка',RED],['Перерыв',IDLE],['Переналадка',WARN]].map(([t,c])=>h('span',{key:t,className:'inline-flex items-center gap-2'},h('i',{className:'inline-block h-2.5 w-2.5 rounded-full',style:{background:c}}),t)));
+
+function Timeline({now,onStop}){
+  return h('div',{className:'overflow-x-auto'},
+   h('div',{className:'min-w-[740px] px-6'},
+    h('div',{className:'relative mb-9 mt-14 h-12'},
+      SEGS.map(([s,d,k,l,si],i)=>h('div',{key:i,className:'group absolute top-0 h-full px-px',style:{left:s/LEN*100+'%',width:d/LEN*100+'%'}},
+        h('div',{className:`fillx h-full rounded-lg ${SC[k]} ${k==='r'?'seg-red cursor-pointer':''}`,style:{animationDelay:i*90+'ms',opacity:now!=null&&s>now?.3:1},onClick:k==='r'?()=>onStop(si):undefined,role:k==='r'?'button':undefined,tabIndex:k==='r'?0:undefined,'aria-label':l+' '+fmt(s)+'–'+fmt(s+d)+' ('+d+' мин)',onKeyDown:k==='r'?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onStop(si)}}:undefined}),
+        h('span',{className:`pointer-events-none absolute -top-11 ${s<LEN/2?'left-0':'right-0'} z-10 whitespace-nowrap rounded-lg border border-white/10 bg-slate-900 px-3 py-1.5 text-xs opacity-0 transition-opacity duration-200 group-hover:opacity-100`},`${l} · ${fmt(s)}–${fmt(s+d)} · ${d} мин`))),
+      [0,.25,.5,.75,1].map(f=>h('span',{key:f,className:'absolute top-14 -translate-x-1/2 text-xs text-slate-400',style:{left:f*100+'%'}},fmt(Math.round(LEN*f)))),
+      now!=null&&h('div',{className:'absolute -bottom-3 -top-3 w-0.5 bg-white/80',style:{left:Math.min(now,LEN)/LEN*100+'%'}},h('span',{className:'spark absolute -left-[5px] -top-1.5 h-3 w-3 rounded-full bg-[#10B981]'})))));
+}
+
+
+const useOnline=()=>{const [o,setO]=useState(navigator.onLine);useEffect(()=>{const a=()=>setO(true),b=()=>setO(false);addEventListener('online',a);addEventListener('offline',b);return()=>{removeEventListener('online',a);removeEventListener('offline',b)}},[]);return o};
+let EXP=()=>{};
+let DB=null,DL=null;const SHIFT='shift/S01-TPA01';
+(async()=>{try{const c=window.claude;if(c&&c.use){DB=await c.use('db');DL=await c.use('downloads');dispatchEvent(new Event('capsready'))}}catch(e){}})();
+const useCaps=()=>{const [,f]=useState(0);useEffect(()=>{const g=()=>f(x=>x+1);addEventListener('capsready',g);return()=>removeEventListener('capsready',g)},[]);return{db:DB,dl:DL}};
+const csv=r=>'\ufeff'+r.map(x=>x.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n');
+const copilot=q=>{q=q.toLowerCase();const R=[[/сыр|подач|материал/,'Нехватка сырья на TPA-02 — главная причина простоев: 140 мин за смену, 5 раз за неделю. Рекомендация: резерв сырья на 2 смены, эффект ≈ −140 мин.'],[/oee|оее|эффективн/,'OEE завода 71% при цели 85%. Больше всего теряет TPA-02 (64%): остановки по сырью и гидравлике. Прогноз выполнения плана — 94%.'],[/брак|качеств/,'Брак 2,6% (−0,4 п.п. к вчера). Основные причины: размер 34%, поверхность 26%, деформация 18%.'],[/ремонт|поломк|отказ|шнек|давлен|обслуж/,'Риск отказа: шнек TPA-02 — 82%, привод TPA-01 — 54%. Плановое ТО шнека рекомендуется до 02.12.'],[/план|прогноз|срыв/,'Недовыпуск от плана 3 000 шт — 442 шт. Ожидаемое выполнение к концу смены — 94%. Сдвиг переналадки на перерыв даёт +90 шт.']];const m=R.find(([re])=>re.test(q));return m?m[1]:'Отвечаю по данным смены. Спросите про простои, сырьё, OEE, брак, ТО или план.'};
+/* ---------- Уведомления о поломках ---------- */
+const AL={list:[],fn:new Set()},START=Date.now(),DEV=(()=>{try{let d=sessionStorage.getItem('ws.dev');if(!d){d=Math.random().toString(36).slice(2);sessionStorage.setItem('ws.dev',d)}return d}catch(e){return'x'}})();let alDb=null;
+const alLocal=()=>{try{return JSON.parse(localStorage.getItem('ws.alerts')||'[]')}catch(e){return[]}};
+const alSave=l=>{try{localStorage.setItem('ws.alerts',JSON.stringify(l.slice(0,30)))}catch(e){}};
+const alSet=l=>{AL.list=[...l].sort((a,b)=>b.t-a.t).slice(0,30);AL.fn.forEach(f=>f())};
+function alStart(){if(DB&&!alDb){try{alDb=DB.collection('alerts').orderBy('t','desc').limit(30).onSnapshot(s=>{const r=s.docs.map(d=>d.data()),ids=new Set(r.map(x=>x.id));alSet([...r,...alLocal().filter(x=>!ids.has(x.id))])},()=>{})}catch(e){alDb=null}}if(!alDb)alSet(alLocal())}
+function raise(src,lvl,txt){const d=AL.list.find(x=>x.src===src&&x.txt===txt&&!x.ack&&Date.now()-x.t<20000);if(d)return d;
+ const a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),src,lvl,txt,ack:false,dev:DEV};
+ alSave([a,...alLocal()]);alSet([a,...AL.list]);if(DB){try{DB.doc('alerts/'+a.id).set(a).catch(()=>{})}catch(e){}}return a}
+function ackAlert(id){const l=AL.list.map(x=>x.id===id?{...x,ack:true}:x);alSet(l);alSave(alLocal().map(x=>x.id===id?{...x,ack:true}:x));if(DB){try{DB.doc('alerts/'+id).update({ack:true}).catch(()=>{})}catch(e){}}}
+const useAlerts=()=>{const [,f]=useState(0);useEffect(()=>{const g=()=>f(x=>x+1);AL.fn.add(g);return()=>AL.fn.delete(g)},[]);return{list:AL.list,unread:AL.list.filter(x=>!x.ack).length,ack:ackAlert}};
+function devNotify(x){try{navigator.vibrate&&navigator.vibrate(x.lvl==='crit'?[300,120,300,120,300]:[200])}catch(e){}
+ try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=x.lvl==='crit'?880:660;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.35);setTimeout(()=>c.close(),700)}catch(e){}
+ try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&document.hidden)new Notification(x.src+': '+x.txt,{tag:x.id})}catch(e){}}
+const PermBtn=()=>{const [p,setP]=useState(typeof Notification!=='undefined'?Notification.permission:'none');if(p!=='default')return h('p',{className:'mt-2 text-xs text-slate-400'},p==='granted'?'Системные уведомления включены':'Звук и вибрация включены; системные уведомления недоступны в этом браузере');return h('button',{onClick:()=>{try{Notification.requestPermission().then(setP)}catch(e){}},className:BF+' mt-2 w-full'},'Включить системные уведомления')};
+function AlertHost({screen}){const al=useAlerts(),seen=React.useRef(new Set()),sr=React.useRef(screen);sr.current=screen;const vis=x=>!x.ack&&(screen==='manager'||x.dev!==DEV);
+ useEffect(()=>{alStart();const g=()=>alStart();addEventListener('capsready',g);const i=setInterval(()=>{if(!alDb){const l=alLocal();if(l.map(x=>x.id+x.ack).join()!==AL.list.map(x=>x.id+x.ack).join())alSet(l)}},1500);return()=>{removeEventListener('capsready',g);clearInterval(i)}},[]);
+ useEffect(()=>{al.list.forEach(x=>{if(!seen.current.has(x.id)){seen.current.add(x.id);if(!x.ack&&x.t>=START-2000&&(sr.current==='manager'||x.dev!==DEV))devNotify(x)}})},[al.list]);
+ const act=al.list.filter(vis).slice(0,3);if(!act.length)return null;
+ return h('div',{role:'alert','aria-live':'assertive',className:'fixed inset-x-0 top-0 z-[80] space-y-2 p-3 pointer-events-none',style:{paddingTop:'calc(env(safe-area-inset-top,0px) + 12px)'}},act.map(x=>h('div',{key:x.id,className:'slide-up pointer-events-auto mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-xl border-2 p-3',style:{background:x.lvl==='crit'?'#2A1215':'#2A2210',borderColor:x.lvl==='crit'?'#EF4444':'#F59E0B'}},
+  h('span',{style:{color:x.lvl==='crit'?'#F87171':'#F59E0B'}},h(Ic,{n:'alert',c:'h-6 w-6'})),
+  h('div',{className:'min-w-0 flex-1'},h('p',{className:'text-sm font-bold'},x.src+' · '+(x.lvl==='crit'?'Поломка / авария':'Внимание')),h('p',{className:'text-sm text-slate-300'},x.txt+' · '+new Date(x.t).toTimeString().slice(0,5))),
+  h('button',{onClick:()=>ackAlert(x.id),className:BR},'Принять'))),h('div',{className:'pointer-events-auto mx-auto max-w-3xl'},h(PermBtn)))}
+const PARTS=['Гидравлика','Привод','Датчики','Электрика','Подача сырья','Иное'];
+function Breakdown({setStatus,addLog,notify}){const [sent,setSent]=useState('');
+ const go=p=>{raise('TPA-01','crit','Поломка: '+p+'. Станок остановлен, вызван мастер ТО');setStatus('stop');addLog('Заявка на ТО','Поломка: '+p);notify('Запись о поломке добавлена: '+p);setSent(p)};
+ return h(Card,{cls:'!p-4 !border-[#EF4444]/50'},h('div',{className:'mb-3 flex items-center gap-2 text-sm font-semibold text-[#F87171]'},h(Ic,{n:'alert',c:'h-5 w-5'}),'Сообщить о поломке — событие будет записано в журнал смены'),
+  h('div',{className:'grid grid-cols-2 gap-2 md:grid-cols-6'},PARTS.map(p=>h('button',{key:p,onClick:()=>go(p),className:BF+' !border-[#EF4444]/40'},p))),sent&&h('p',{className:'mt-3 text-sm text-slate-400'},'Отправлено: '+sent+'. Статус станка: «Остановка».'))}
+class Boundary extends React.Component{constructor(p){super(p);this.state={e:null}}static getDerivedStateFromError(e){return{e}}render(){return this.state.e?h('div',{role:'alert',className:'flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center'},h('h1',{className:'text-2xl font-bold'},'Что-то пошло не так'),h('p',{className:'text-slate-400'},'Данные смены сохранены на устройстве. Перезагрузите экран.'),h('button',{className:BR,onClick:()=>location.reload()},'Перезагрузить')):this.props.children}}
+const Modal=({m,close})=>{const [ok,setOk]=useState(false),ref=React.useRef(),caps=useCaps(),[dm,setDm]=useState('');
+ const copy=()=>{const t=ref.current;t.focus();t.select();try{document.execCommand('copy')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(m.x)}catch(e){}setOk(true)};
+ useEffect(()=>{const f=e=>e.key==='Escape'&&close();addEventListener('keydown',f);return()=>removeEventListener('keydown',f)},[]);
+ return h('div',{className:'fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4',onClick:close},h('div',{role:'dialog','aria-modal':true,'aria-label':m.t,className:'glass w-full max-w-2xl p-5',onClick:e=>e.stopPropagation()},
+  h('div',{className:'mb-3 flex items-center justify-between'},h('h2',{className:H2},m.t),h('button',{onClick:close,'aria-label':'Закрыть',className:'rounded-lg p-2 text-slate-400 hover:bg-white/10'},h(Ic,{n:'x'}))),
+  h('textarea',{ref,readOnly:true,value:m.x,rows:12,className:INP+' font-mono text-xs'}),
+  h('div',{className:'mt-3 flex flex-wrap items-center gap-3'},h('button',{onClick:copy,className:BR},'Копировать'),caps.dl&&h('button',{onClick:()=>caps.dl.save({filename:m.t.replace(/[^\wа-яё-]+/gi,'_')+(m.x.charCodeAt(0)===65279?'.csv':'.txt'),data:m.x}).then(()=>setDm('Файл сохранён'),e=>setDm(e&&e.code==='declined'?'Сохранение отменено':'Не удалось сохранить, используйте «Копировать»')),className:BF},h(Ic,{n:'down',c:'h-4 w-4'}),'Скачать файл'),dm&&h('span',{className:'text-sm text-slate-300'},dm),ok&&h('span',{className:'text-sm text-emerald-400'},'Скопировано — вставьте в Excel, 1С или письмо'))))};
+const Problem=()=>h('section',{'aria-label':'Какую проблему решаем',className:'mt-14 w-full max-w-5xl'},
+ h('h2',{className:'mb-4 text-center text-sm font-semibold uppercase tracking-wider text-slate-400'},'Какую проблему решает ассистент'),
+ h('div',{className:'grid gap-4 md:grid-cols-3'},[
+  ['Причины простоев расходятся','Мастер пишет одно, датчик показывает другое. Ассистент сопоставляет обе записи и показывает конфликт.','Сигнал станка + запись мастера → классификация по правилам с основанием'],
+  ['О потерях узнают после смены','Руководитель видит остановки, OEE и риск срыва плана в моменте, а не по бумажному рапорту.','Live-мониторинг и прогноз выполнения плана'],
+  ['Запись отнимает время у станка','Статус, брак и вызов служб — одно нажатие. Журнал и сдача смены заполняются сами.','Крупные кнопки, удобно в перчатках']
+ ].map(([t,d,r])=>h('div',{key:t,className:'glass !p-5'},h('h3',{className:'text-base font-bold'},t),h('p',{className:'mt-2 text-sm leading-relaxed text-slate-400'},d),h('p',{className:'mt-3 text-xs font-semibold text-[#10B981]'},r)))),
+ h('p',{className:'mt-4 text-center text-sm text-slate-400'},'Единый расчёт: OEE = Доступность × Производительность × Качество'));
+const TB=(hd,rows)=>h('div',{className:'overflow-x-auto'},h('table',{className:'w-full min-w-[620px] text-left text-sm'},h('thead',null,h('tr',{className:'text-xs uppercase tracking-wider text-slate-400'},hd.map(c=>h('th',{key:c,className:'px-3 py-2 font-semibold'},c)))),h('tbody',null,rows.map((r,i)=>h('tr',{key:i,className:'border-t border-white/5'},r.map((c,j)=>h('td',{key:j,className:'px-3 py-3 '+(j?'text-slate-300':'font-semibold')},c)))))));
+const PCHK=['Выбраны станки и смены пилота (TPA-01, TPA-02, S01–S02)','Назначены ответственные: мастер, ИТ, технолог','Получен доступ к сигналам станков (OPC UA / Modbus)','Замерена базовая линия OEE и простоев за 1 неделю','Мастера обучены (30 минут, без отрыва от смены)','Критерии go/no-go согласованы с руководством'];
+const PCR=[['Доля остановок с подтверждённой причиной','замер в 1-ю неделю','≥ 90%'],['Время фиксации остановки мастером','замер в 1-ю неделю','≤ 15 с'],['Время сдачи смены','замер в 1-ю неделю','≤ 3 мин, без бумаги'],['Расхождения «станок ↔ мастер»','не фиксируются','фиксируются 100%'],['OEE пилотных станков','базовая линия','+3 п.п. за 4 недели']];
+const PIN=[['Сигналы станков','Симуляция в демо','Шлюз OPC UA / Modbus → MQTT, первый станок за 1 день',0],['Журнал и чек-листы','Работает: общая база между устройствами (смена → руководитель)','Собственная БД предприятия, резервные копии, роли',1],['Классификация причин по правилам','Ключевые слова: сигнал станка + запись мастера, с основанием вывода','Уточнение правил по журналу пилота; решение всегда за мастером',1],['Выгрузка для 1С / Excel','CSV через «Экспорт»','Обмен файлом или REST по согласованной схеме',1],['Безопасность','Доступ и право записи задаёт платформа, роли «мастер» и «руководитель» в интерфейсе','Корпоративный SSO, журнал аудита, хранение на сервере предприятия',0]];
+function Pilot(){
+ const [c,setC]=useStore('pilot.chk',{}),[r,setR]=useStore('pilot.roi',{n:9,hrs:3.4,cost:150000,cut:10,days:26});
+ const n=PCHK.filter((_,i)=>c[i]).length,pct=Math.round(n/PCHK.length*100),saved=r.n*r.hrs*r.cut/100*r.days,money=Math.round(saved*r.cost);
+ const F=(k,l,min,max,step,u)=>h('label',{key:k,className:'mb-3 block'},h('span',{className:'mb-1 flex justify-between text-sm'},h('span',{className:'text-slate-300'},l),h('b',null,r[k].toLocaleString('ru-RU')+u)),h('input',{type:'range',min,max,step,value:r[k],onChange:e=>setR(o=>({...o,[k]:+e.target.value})),className:'w-full accent-emerald-500'}));
+ const plan='ПЛАН ПИЛОТА OEE-АССИСТЕНТА\nМасштаб: 2 станка (TPA-01, TPA-02), 2 смены, 4 недели\n\nКритерии успеха:\n'+PCR.map(x=>'- '+x[0]+': '+x[1]+' → '+x[2]).join('\n')+'\n\nГотовность: '+pct+'%\n'+PCHK.map((x,i)=>(c[i]?'[x] ':'[ ] ')+x).join('\n')+'\n\nОценка эффекта: '+saved.toFixed(0)+' ч простоя/мес ≈ '+money.toLocaleString('ru-RU')+' ₸/мес (допущения заказчика)';
+ return h('div',{className:'space-y-5'},
+  h(Sec2,{t:'Пилот: 4 недели · 2 станка · 2 смены'},h(Meter,{l:'Готовность к запуску',v:pct}),h('p',{className:'mb-4 text-sm text-slate-400'},'Нед. 1: установка и базовая линия · Нед. 2: обучение мастеров · Нед. 3: классификация по правилам · Нед. 4: итоги и решение go/no-go'),h('button',{onClick:()=>EXP('План пилота',plan),className:BR},h(Ic,{n:'down',c:'h-4 w-4'}),'Выгрузить план пилота')),
+  h('div',{className:'grid gap-5 lg:grid-cols-2'},
+   h(Sec2,{t:'Калькулятор эффекта'},F('n','Станков в цехе',1,50,1,''),F('hrs','Простой на станок в сутки',0.5,8,0.1,' ч'),F('cut','Сокращение простоя',1,30,1,'%'),F('cost','Стоимость часа простоя',20000,500000,10000,' ₸'),F('days','Рабочих дней в месяц',20,31,1,''),
+    h('p',{className:'kpi mt-2 text-4xl',style:{color:OK}},money.toLocaleString('ru-RU')+' ₸'),h('p',{className:'mt-2 text-sm text-slate-400'},'в месяц · '+saved.toFixed(0)+' ч простоя. Оценка по вашим допущениям, итог подтвердит пилот.')),
+   h(Sec2,{t:'Чек-лист готовности'},PCHK.map((x,i)=>h('button',{key:i,onClick:()=>setC(o=>({...o,[i]:!o[i]})),className:'flex min-h-[52px] w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-white/5'},h('span',{className:'flex h-6 w-6 shrink-0 items-center justify-center rounded-md border '+(c[i]?'border-emerald-500 bg-emerald-500 text-slate-950':'border-slate-600')},c[i]&&h(Ic,{n:'check',c:'h-4 w-4'})),h('span',{className:'text-[15px] '+(c[i]?'text-slate-500 line-through':'')},x))))),
+  h(Sec2,{t:'Сверка расчёта OEE'},h(Recon)),
+  h(Sec2,{t:'Критерии успеха пилота'},TB(['Метрика','Сейчас','Цель'],PCR)),
+  h(Sec2,{t:'Этапы, ответственные и входные условия'},TB(['Этап','Ответственный','Условие входа и результат'],[['Нед. 1 · Подготовка и базовая линия','ИТ предприятия, технолог','Выбраны 2 станка и 2 смены, получен доступ к сигналам, замерены простои и OEE без ассистента'],['Нед. 2 · Подключение и обучение','ИТ, мастера смен','Шлюз к 1 станку работает, мастера прошли обучение (30 мин), проверено качество данных'],['Нед. 3 · Работа в смене','Мастер смены, начальник цеха','Сигнал и запись мастера сверяются, доля подтверждённых причин не ниже 90%'],['Нед. 4 · Итоги','Руководитель производства','Сравнение «до / после» по критериям и решение go / no-go']])),
+  h(Sec2,{t:'Решение go / no-go'},TB(['Решение','Условие'],[['GO — масштабировать','Не менее 90% остановок с подтверждённой причиной, фиксация ≤ 15 с, OEE не ниже базовой линии, мастера работают без помощи'],['Доработать — продлить на 2 недели','Часть критериев выполнена, критичных сбоев данных нет'],['NO-GO — остановить','Сигналы станка не получается принимать стабильно или мастера не пользуются сервисом']])),
+  h(Sec2,{t:'Данные и интеграции: что работает и что подключаем'},TB(['Компонент','В демо','Для пилота','Статус'],PIN.map(x=>[x[0],x[1],x[2],h(Tag,{c:x[3]?OK:WARN},x[3]?'Работает':'Подключить')]))));
+}
+
+/* ---------- 1. Вход ---------- */
+function RoleSelect({go}){
+  const roles=[['master','hammer','Мастер смены','Работаю у станка','#10B981',['Статус станка, выпуск и брак одним нажатием','Разбор остановок: сигнал станка и моя запись','Сообщить о поломке и сдать смену'],'Открыть рабочее место'],
+    ['manager','chart','Руководитель производства','Слежу за цехом','#60A5FA',['Состояние всех станков, OEE и прогноз плана','Уведомления о поломках с других устройств','Отчёты, экспорт и план пилота'],'Открыть кабинет']];
+  return h('main',{className:'fade flex min-h-screen flex-col items-center px-5 py-10'},
+    h('div',{className:'mb-8 flex items-center gap-5'},
+      h('div',{className:'flex items-center gap-3'},h(LogoRaduga),h('span',{className:'text-lg font-bold tracking-tight'},'Raduga KDR')),
+      h('span',{className:'h-8 w-px bg-white/15'}),
+      h('div',{className:'flex items-center gap-3'},h(LogoTeam),h('span',{className:'text-lg font-bold tracking-tight text-slate-300'},'Команда проекта'))),
+    h('h1',{className:'text-center text-3xl font-extrabold tracking-tight md:text-5xl'},'NEXORA Assistant'),
+    h('p',{className:'mb-8 mt-3 text-center text-slate-400'},'Выберите роль. Данные передаются руководителю только при подключённой общей базе'),
+    h('div',{className:'grid w-full max-w-5xl gap-4 md:grid-cols-2 md:gap-0 md:overflow-hidden md:rounded-3xl md:border md:border-white/10'},roles.map(([id,ic,t,sub,c,pts,cta],n)=>h('button',{key:id,onClick:()=>go(id),className:'role-p group flex min-h-[300px] flex-col items-start justify-between p-8 text-left transition-colors md:min-h-[420px] md:p-10'+(n?' md:border-l md:border-white/10':''),style:{'--c':c}},
+      h('span',{className:'block'},
+        h('span',{className:'flex h-16 w-16 items-center justify-center rounded-2xl',style:{background:c+'26',color:c}},h(Ic,{n:ic,c:'w-8 h-8'})),
+        h('span',{className:'mt-6 block text-xs font-semibold uppercase tracking-wider',style:{color:c}},sub),
+        h('span',{className:'mt-1 block text-3xl font-extrabold tracking-tight'},t),
+        h('span',{className:'mt-5 block space-y-2 text-[15px] text-slate-300'},pts.map(x=>h('span',{key:x,className:'flex gap-2'},h('span',{style:{color:c},'aria-hidden':'true'},'\u2713'),x)))),
+      h('span',{className:'mt-8 inline-flex min-h-[48px] items-center gap-2 rounded-lg px-5 font-bold',style:{background:c,color:'#04110C'}},cta,' \u2192')))),
+    h(Problem),h('p',{className:'mt-10 text-xs text-slate-500'},'Прототип · данные демонстрационные'));
+}
+/* ---------- 2. Рабочее место мастера: плоский тёмный интерфейс ---------- */
+const NAV=[
+ ['home','home','Смена','Показатели, статус станка, таймлайн'],
+ ['output','box','Выпуск и брак','Счётчики и причины брака'],
+ ['stops','alert','Остановки','Разбор и подтверждение причин'],
+ ['live','live','Live-мониторинг','Демонстрационная симуляция TPA-01 и TPA-02'],
+ ['reports','chart','Отчёты','OEE, смены, брак, экспорт'],
+ ['log','book','Журнал записей','Заметки, качество, безопасность'],
+ ['tasks','check','Чек-листы','Пуск, безопасность, конец смены'],
+ ['calls','phone','Вызов служб','ТО, электрик, склад, технолог'],
+ ['ai','spark','Подсказки по правилам','Правила и рекомендации (без внешней AI-модели)'],
+ ['handover','swap','Сдача смены','Итоги и заметки преемнику'],
+ ['settings','gear','Настройки','Размер текста, сброс данных']
+];
+const KINDS=['Заметка','Качество','Безопасность','Заявка на ТО','Передача'];
+const KC={'Заметка':IDLE,'Качество':OK,'Безопасность':WARN,'Заявка на ТО':RED,'Передача':'#60A5FA'};
+const WHY=['Размер','Поверхность','Деформация','Загрязнение','Иное'];
+const TPL=['Замечаний нет','Течь устранена','Ожидаем сырьё','Переналадка завершена','Запуск после проверки'];
+const LISTS=[
+ ['Пуск станка',['Осмотр защитных ограждений','Уровень масла и давление в контуре','Подача сырья, бункер заполнен','Пробный цикл, первая деталь','Параметры на панели в норме']],
+ ['Безопасность',['СИЗ надеты','Аварийный стоп проверен','Проход вокруг станка свободен','Протечек вокруг станка нет']],
+ ['Конец смены',['Станок очищен','Брак и остатки сырья учтены','Записи в журнале заполнены','Заметки для следующей смены готовы']]
+];
+const CALLS=[['Мастер ТО','Поломка, течь, давление','Заявка на ТО'],['Электрик','Питание, датчики, панель','Заявка на ТО'],['Склад сырья','Подвоз материала','Заметка'],['Технолог','Режимы, переналадка','Заметка'],['Охрана труда','Травма, угроза','Безопасность'],['Руководитель','Срыв плана, вопросы','Передача']];
+const SEED=[{id:3,t:'11:20',k:'Качество',x:'Партия №14 проверена, замечаний нет'},{id:2,t:'09:55',k:'Заявка на ТО',x:'Течь на гидролинии, вызван мастер ТО'},{id:1,t:'08:05',k:'Заметка',x:'Смена принята, станок в норме'}];
+const BF='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#2A3241] bg-[#1B212C] px-4 text-sm font-semibold transition-colors hover:bg-[#212836]';
+const BR='inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#10B981] px-4 text-sm font-semibold text-[#04110C] transition-colors hover:bg-[#34D399]';
+const INP='w-full rounded-lg border border-[#2A3241] bg-[#0D1015] px-3 py-3 text-[15px] outline-none focus:border-slate-500';
+const H2='text-xl font-bold tracking-tight';
+const CHIP=on=>'rounded-lg border px-3 py-2 text-sm font-medium transition-colors '+(on?'border-[#10B981] bg-[#10B981]/15 text-[#10B981]':'border-[#2A3241] bg-[#1B212C] text-slate-300 hover:bg-[#212836]');
+
+// Автосохранение в браузере (записи, счётчики, чек-листы, черновики)
+function useStore(key,init){
+  const [v,setV]=useState(()=>{try{const s=localStorage.getItem(key);return s?JSON.parse(s):init}catch(e){return init}});
+  useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}},[key,v]);
+  return [v,setV];
+}
+const Tag=({c,children})=>h('span',{className:'inline-block rounded-md px-2 py-0.5 text-xs font-semibold',style:{color:c===RED?'#F87171':c,background:c+'22'}},children);
+const Stat=({l,v,u,red,bar})=>h(Card,{cls:'!p-5'+(red?' !border-[#EF4444]/60':'')},
+  h('div',{className:'flex items-center justify-between text-sm '+(red?'text-[#F87171]':'text-slate-400')},l,red&&h(Ic,{n:'alert',c:'w-5 h-5'})),
+  h('p',{className:'kpi mt-3 text-5xl md:text-6xl '+(red?'text-[#F87171]':'')},v,u&&h('span',{className:'ml-1 text-base font-medium tracking-normal text-slate-500'},u)),
+  bar!=null&&h('div',{className:'mt-4 h-1.5 rounded-full bg-[#2A3241]'},h('div',{className:'h-full rounded-full bg-emerald-500',style:{width:bar+'%'}})));
+const Counter=({label,val,red,steps,onStep})=>h(Card,{cls:'!p-5'},
+  h('p',{className:'text-sm text-slate-400'},label),
+  h('p',{className:'kpi mt-3 text-6xl '+(red?'text-[#10B981]':'')},val),
+  h('div',{className:'mt-5 flex flex-wrap gap-2'},steps.map(s=>h('button',{key:s,onClick:()=>onStep(s),className:'min-h-[52px] min-w-[64px] flex-1 rounded-lg border border-[#2A3241] bg-[#1B212C] px-4 text-lg font-bold transition-colors hover:bg-[#212836]'},(s>0?'+':'−')+Math.abs(s)))));
+
+/* Смена: статус станка, показатели, быстрые действия, таймлайн */
+function Home(p){
+  const {made,qual,oee,short,log,status,setStatus,setMade,setScrap,setSel,addLog,nav}=p;
+  const mode=[['work','Работа'],['stop','Простой'],['break','Перерыв'],['setup','Переналадка']];
+  const quick=[['+10 шт выпуска',()=>setMade(m=>m+10)],['+1 брак',()=>setScrap(c=>Math.min(made,c+1))],['Вызвать службу',()=>nav('calls')],['Новая запись',()=>nav('log')]];
+  return h('div',{className:'space-y-5'},
+    h(Card,{cls:'!p-4'},
+      h('p',{className:'mb-3 text-sm text-slate-400'},'Статус станка — одно нажатие, запись в журнал создаётся сама'),
+      h('div',{className:'grid grid-cols-2 gap-2 md:grid-cols-4'},mode.map(([k,l])=>h('button',{key:k,
+        onClick:()=>{if(k!==status){setStatus(k);addLog('Заметка','Статус станка: '+l);if(k==='stop')raise('TPA-01','warn','Станок TPA-01 остановлен (простой)')}},
+        className:'min-h-[52px] rounded-lg border text-[15px] font-semibold transition-colors '+(k===status?'text-white':'border-[#2A3241] bg-[#1B212C] text-slate-300 hover:bg-[#212836]'),
+        style:k===status?{background:ST[k][1]+'33',borderColor:ST[k][1]}:undefined},l)))),
+    h('div',{className:'grid gap-4 sm:grid-cols-2 lg:grid-cols-4'},
+      h(Stat,{l:'План',v:PLAN,u:'шт'}),h(Stat,{l:'Факт',v:made,u:'шт'}),
+      h(Stat,{l:'Недовыпуск',v:short,u:'шт',red:short>0}),h(Stat,{l:'OEE',v:oee+'%',bar:oee})),
+    h('div',{className:'grid gap-4 md:grid-cols-3'},(K=>[['Доступность',+(K.A*100).toFixed(1)],['Производительность'+(K.Pknown?'':'*'),+(K.P*100).toFixed(1)],['Качество',+(qual*100).toFixed(1)]])(calcOEE(qual,made)).map(([l,v])=>h(Card,{key:l,cls:'!p-4'},
+      h('div',{className:'flex items-baseline justify-between'},h('span',{className:'text-sm text-slate-400'},l),h('span',{className:'text-2xl font-extrabold tracking-tight'},v+'%')),
+      h('div',{className:'mt-3 h-1.5 rounded-full bg-[#2A3241]'},h('div',{className:'h-full rounded-full bg-emerald-500',style:{width:v+'%'}}))))),
+    SH&&h('p',{className:'text-sm text-amber-300'},'Данные смены загружены из файла: '+SH.name),h(Breakdown,{setStatus,addLog,notify:p.notify}),h('p',{className:'text-sm text-slate-400'},(K=>h('span',null,'Расчёт: плановое время '+K.planned+' мин (смена '+LEN+' − перерыв '+K.brk+'); остановки '+K.stops+' мин + переналадка '+K.setup+' мин → работа '+K.run+' мин. OEE = '+(K.A*100).toFixed(1)+'% × '+(K.P*100).toFixed(1)+'%'+(K.Pknown?'':'*')+' × '+(qual*100).toFixed(1)+'% = ',h('b',{className:'text-slate-200'},oee+'%'),!K.Pknown&&h('span',{className:'mt-1 block text-xs'},'* Пока время цикла и число гнёзд не заданы (Настройки → Паспорт станка), производительность принята 100%, и OEE завышен.'),K.Pcap&&h('span',{className:'mt-1 block text-xs text-amber-300'},'Расчётная производительность выше 100%: проверьте время цикла и число гнёзд.')))(calcOEE(qual,made))),
+    h('div',{className:'grid grid-cols-2 gap-3 md:grid-cols-4'},quick.map(([t,f])=>h('button',{key:t,onClick:f,className:BF+' !min-h-[56px] text-[15px]'},t))),
+    h(Card,{cls:'!p-5'},
+      h('div',{className:'flex flex-wrap items-start justify-between gap-3'},
+        h('div',null,h('h2',{className:H2},'Таймлайн смены · 08:00–16:00'),h('p',{className:'mt-1 text-sm text-slate-400'},'Нажмите на красный блок — откроется разбор остановки')),
+        h(Legend)),
+      h(Timeline,{onStop:i=>{setSel(i);nav('stops')}})),
+    h(Card,{cls:'!p-5'},
+      h('div',{className:'mb-2 flex items-center justify-between'},h('h2',{className:H2},'Последние записи'),h('button',{onClick:()=>nav('log'),className:'text-sm text-slate-400 hover:text-white'},'Весь журнал →')),
+      log.slice(0,3).map(r=>h('div',{key:r.id,className:'flex items-center gap-3 border-t border-[#2A3241] py-3'},h('span',{className:'w-12 shrink-0 text-sm text-slate-400'},r.t),h(Tag,{c:KC[r.k]},r.k),h('span',{className:'min-w-0 flex-1 truncate text-[15px]'},r.x)))));
+}
+
+/* Выпуск и брак: крупные счётчики, OEE пересчитывается сразу */
+function Output(p){
+  const {made,setMade,scrap,setScrap,qual,addLog}=p;
+  const [why,setWhy]=useState(WHY[0]);
+  return h('div',{className:'space-y-5'},
+    h('div',{className:'grid gap-4 md:grid-cols-2'},
+      h(Counter,{label:'Выпуск, шт',val:made,steps:[-1,1,10,50],onStep:s=>setMade(m=>Math.max(scrap,m+s))}),
+      h(Counter,{label:'Брак, шт',val:scrap,red:1,steps:[-1,1,5],onStep:s=>{setScrap(c=>Math.min(made,Math.max(0,c+s)));if(s>0&&scrap<made)addLog('Качество','Брак +'+Math.min(s,made-scrap)+' · '+why)}})),
+    h(Card,{cls:'!p-5'},h('p',{className:'mb-3 text-sm text-slate-400'},'Причина для следующего брака (попадёт в журнал)'),h('div',{className:'flex flex-wrap gap-2'},WHY.map(w=>h('button',{key:w,onClick:()=>setWhy(w),className:CHIP(w===why)},w)))),
+    h(Card,{cls:'!p-5'},h('p',{className:'text-sm text-slate-400'},'Качество'),h('p',{className:'kpi mt-2 text-5xl'},(qual*100).toFixed(1)+'%'),h('p',{className:'mt-2 text-sm text-slate-400'},'Годных: '+(made-scrap)+' из '+made)));
+}
+
+/* Остановки: разбор, причина, подтверждение */
+/* Расчёт OEE из таймлайна смены (SEGS): плановое время = смена − перерывы; простой = остановки + переналадка */
+function calcOEE(q,made){const sum=k=>SEGS.filter(x=>x[2]===k).reduce((a,x)=>a+x[1],0),brk=sum('b'),stops=sum('r'),setup=sum('h'),planned=LEN-brk,run=Math.max(0,planned-stops-setup),Q=Math.min(1,Math.max(0,+q||0)),A=planned?run/planned:0;
+ const mp=rd('ws.mp',{cyc:0,cav:1}),cyc=+mp.cyc||0,cav=Math.max(1,+mp.cav||1),m=+made||0,known=cyc>0&&m>0&&run>0,raw=known?(cyc*m/cav)/(run*60):1,P=Math.min(1,raw);return{brk,stops,setup,planned,run,A,P,Pknown:known,Pcap:known&&raw>1,Q,oee:A*P*Q}}
+/* Классификация причин по ключевым словам (правила, не модель) */
+const KW={'Поломка':['давлен','течь','течи','поломк','отказ','перегрев','ошибк','неисправ','заклин'],'Переналадка':['переналадк','смена формата','смен форм','на другой формат','пресс-форм'],'Ожидание сырья':['сырь','материал','бункер','подач']};
+const kwFind=t=>{t=(t||'').toLowerCase();for(const c of Object.keys(KW)){const k=KW[c].find(w=>t.includes(w));if(k)return{c,k}}return null};
+function classify(s){const a=kwFind(s.machine),b=kwFind(s.master),conflict=!!(a&&b&&a.c!==b.c),d=(n,r)=>r?n+' → «'+r.c+'» (по слову «'+r.k+'»)':n+' → причина не определена';
+ const text=(!a&&!b)?'Правила не нашли ключевых слов ни в сигнале станка, ни в записи мастера. Причину укажет мастер.':d('Сигнал станка',a)+'; '+d('Запись мастера',b)+'. '+(conflict?'Категории не совпали: нужно уточнение мастера. Предварительно взята категория по сигналу станка.':(a&&b?'Категории совпали.':'Есть только один источник, нужно подтверждение мастера.'));
+ return{cat:a?a.c:b?b.c:null,conflict,text}}
+const stopMin=i=>{const g=SEGS.find(x=>x[2]==='r'&&x[4]===i);return g?g[1]:0};
+function CatSummary({dec}){const m={},tot=STOPS.reduce((a,_,i)=>a+stopMin(i),0);let un=0;STOPS.forEach((_,i)=>{const d=stopMin(i);if(dec[i])m[dec[i]]=(m[dec[i]]||0)+d;else un+=d});
+ const rows=[...REASONS.filter(r=>m[r]).map(r=>[r,m[r],OK]),...(un?[['Не подтверждено',un,WARN]]:[])],pl=SEGS.filter(x=>x[2]==='b'||x[2]==='h').reduce((a,x)=>a+x[1],0);
+ return h(Card,{cls:'!p-4'},h('h2',{className:H2+' mb-3'},'Минуты простоя по причинам'),rows.length?rows.map(([l,v,c])=>h(Meter,{key:l,l:l+' · '+v+' мин',v:tot?Math.round(v/tot*100):0,c})):h('p',{className:'text-sm text-slate-400'},'Остановок нет'),h('p',{className:'mt-2 text-xs text-slate-400'},'Всего остановок: '+tot+' мин. Плановые перерыв и переналадка ('+pl+' мин) в простой не входят.'))}
+function Stops(p){
+  const {dec,setDec,sel,setSel,addLog,notify}=p;
+  const [pick,setPick]=useState(null),[c,setC]=useState('');
+  if(!STOPS.length)return h(Card,{cls:'!p-6'},h('p',{className:'text-slate-300'},'В загруженной смене остановок нет. Загрузите другие данные или вернитесь к демо-данным в «Настройках».'));const s=STOPS[sel],cl=classify(s),val=pick||dec[sel]||cl.cat||'Иное';
+  return h('div',{className:'grid gap-5 lg:grid-cols-[320px_1fr]'},
+    h('div',{className:'space-y-3'},h(CatSummary,{dec}),STOPS.map((x,i)=>h('button',{key:i,onClick:()=>{setSel(i);setPick(null)},className:'w-full rounded-xl border p-4 text-left transition-colors '+(i===sel?'border-slate-500 bg-[#1B212C]':'border-[#2A3241] bg-[#161B24] hover:bg-[#1B212C]')},
+      h('div',{className:'flex items-center justify-between'},h('span',{className:'text-lg font-bold'},x.t),h('span',{className:'text-sm text-slate-400'},stopMin(i)+' мин')),
+      h('div',{className:'mt-2'},dec[i]?h(Tag,{c:OK},'Подтверждено: '+dec[i]):h(Tag,{c:WARN},'Нужно подтвердить'))))),
+    h(Card,{cls:'!p-6'},
+      h('h2',{className:'text-2xl font-extrabold tracking-tight'},`Остановка ${s.t} · ${stopMin(sel)} мин`),
+      h('div',{className:'mt-5 grid gap-4 md:grid-cols-2'},[['Станок',s.machine],['Мастер',s.master]].map(([l,t])=>h('div',{key:l,className:'rounded-lg border border-[#2A3241] bg-[#0D1015] p-4'},
+        h('p',{className:'text-xs font-semibold uppercase tracking-wider text-slate-400'},l),h('p',{className:'mt-2 text-[15px] leading-relaxed'},t)))),
+      h('div',{className:'mt-4 rounded-lg border border-[#2A3241] bg-[#0D1015] p-4'},
+        h('div',{className:'flex flex-wrap items-center gap-3'},h('span',{className:'text-amber-300'},h(Ic,{n:'spark',c:'w-5 h-5'})),h('span',{className:'text-sm font-semibold'},'Классификация по правилам'),h('span',{className:`rounded-md border px-2.5 py-0.5 text-xs font-semibold ${BADGE[val]}`},val)),
+        h('p',{className:'mt-3 text-[15px] leading-relaxed text-slate-300'},cl.text)),
+      cl.conflict&&h('div',{className:'mt-4 flex items-center gap-3 rounded-lg border border-amber-500/50 bg-amber-500/10 p-4 text-sm font-medium text-amber-300'},h(Ic,{n:'alert'}),'Записи противоречат. Уточните причину'),
+      h('p',{className:'mb-2 mt-5 text-sm text-slate-400'},'Причина простоя'),
+      h('div',{className:'flex flex-wrap gap-2'},REASONS.map(r=>h('button',{key:r,onClick:()=>setPick(r),className:CHIP(r===val)},r))),
+      h('input',{value:c,onChange:e=>setC(e.target.value),placeholder:'Комментарий (необязательно)',className:INP+' mt-4'}),
+      h('button',{onClick:()=>{setDec(d=>({...d,[sel]:val}));addLog('Заметка',`Остановка ${s.t}: причина — ${val}`+(c?`. ${c}`:''));setC('');notify('Причина подтверждена: '+val);if(val==='Поломка')raise('TPA-01','crit','Поломка: остановка '+s.t+' (подтверждено мастером)')},className:'mt-4 inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-emerald-500 px-6 text-[15px] font-semibold text-slate-950 transition-colors hover:bg-emerald-400'},h(Ic,{n:'check',c:'w-5 h-5'}),dec[sel]?'Сохранить изменения':'Подтвердить')));
+}
+
+/* Журнал записей: типы, шаблоны, поиск, черновик сохраняется */
+function Journal(p){
+  const {log,setLog,addLog,draft,setDraft}=p;
+  const [k,setK]=useState('Заметка'),[f,setF]=useState('Все'),[s,setS]=useState('');
+  const add=()=>{if(draft.trim()){addLog(k,draft.trim());setDraft('')}};
+  const rows=log.filter(r=>(f==='Все'||r.k===f)&&r.x.toLowerCase().includes(s.toLowerCase()));
+  return h('div',{className:'grid gap-5 lg:grid-cols-[420px_1fr]'},
+    h(Card,{cls:'!p-5 self-start'},
+      h('p',{className:'mb-3 text-sm text-slate-400'},'Новая запись'),
+      h('div',{className:'mb-3 flex flex-wrap gap-2'},KINDS.map(x=>h('button',{key:x,onClick:()=>setK(x),className:CHIP(x===k)},x))),
+      h('textarea',{value:draft,onChange:e=>setDraft(e.target.value),onKeyDown:e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))add()},rows:4,placeholder:'Что произошло? Черновик сохраняется автоматически',className:INP}),
+      h('div',{className:'mt-3 flex flex-wrap gap-2'},TPL.map(x=>h('button',{key:x,onClick:()=>setDraft(d=>(d?d+' ':'')+x),className:'rounded-md bg-[#1B212C] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#212836]'},'+ '+x))),
+      h('button',{onClick:add,className:BR+' mt-4 w-full'},h(Ic,{n:'plus',c:'w-4 h-4'}),'Добавить запись'),
+      h('p',{className:'mt-2 text-xs text-slate-500'},'Ctrl + Enter — быстро добавить')),
+    h('div',null,
+      h('div',{className:'mb-3 flex flex-wrap items-center gap-2'},['Все',...KINDS].map(x=>h('button',{key:x,onClick:()=>setF(x),className:CHIP(x===f)},x)),
+        h('input',{value:s,onChange:e=>setS(e.target.value),placeholder:'Поиск по записям…',className:INP+' min-w-[160px] flex-1 !w-auto'}),h('button',{onClick:()=>EXP('Журнал смены · CSV',csv([['Время','Тип','Запись'],...rows.map(r=>[r.t,r.k,r.x])])),className:BF},h(Ic,{n:'down',c:'h-4 w-4'}),'Экспорт')),
+      h('div',{className:'space-y-2'},rows.length?rows.map(r=>h('div',{key:r.id,className:'flex items-start gap-3 rounded-xl border border-[#2A3241] bg-[#161B24] p-4'},
+        h('span',{className:'w-12 shrink-0 text-sm font-semibold text-slate-400'},r.t),
+        h('div',{className:'min-w-0 flex-1'},h(Tag,{c:KC[r.k]},r.k),h('p',{className:'mt-1.5 break-words text-[15px]'},r.x)),
+        h('button',{onClick:()=>setLog(l=>l.filter(y=>y.id!==r.id)),'aria-label':'Удалить',className:'rounded-lg p-2 text-slate-500 transition-colors hover:bg-white/10 hover:text-[#10B981]'},h(Ic,{n:'trash',c:'w-4 h-4'})))):h('p',{className:'py-10 text-center text-slate-500'},'Записей нет'))));
+}
+
+/* Чек-листы с прогрессом */
+function Tasks(p){
+  const {chk,setChk}=p;
+  return h('div',{className:'grid gap-5 lg:grid-cols-3'},LISTS.map(([t,items],li)=>{
+    const n=items.filter((_,i)=>chk[li+'.'+i]).length;
+    return h(Card,{key:t,cls:'!p-5 self-start'},
+      h('div',{className:'flex items-center justify-between'},h('h2',{className:H2},t),h('span',{className:'text-sm text-slate-400'},n+' / '+items.length)),
+      h('div',{className:'my-3 h-1.5 rounded-full bg-[#2A3241]'},h('div',{className:'h-full rounded-full bg-emerald-500',style:{width:n/items.length*100+'%'}})),
+      items.map((x,i)=>{const k=li+'.'+i,on=!!chk[k];return h('button',{key:k,onClick:()=>setChk(c=>({...c,[k]:!c[k]})),className:'flex min-h-[52px] w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-white/5'},
+        h('span',{className:'flex h-6 w-6 shrink-0 items-center justify-center rounded-md border '+(on?'border-emerald-500 bg-emerald-500 text-slate-950':'border-slate-600')},on&&h(Ic,{n:'check',c:'w-4 h-4'})),
+        h('span',{className:'text-[15px] '+(on?'text-slate-500 line-through':'')},x))}));
+  }));
+}
+
+/* Вызов служб: одно нажатие = вызов + запись в журнал */
+function Calls(p){
+  return h('div',{className:'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'},CALLS.map(([t,d,k])=>h('button',{key:t,onClick:()=>{p.addLog(k,'Обращение: '+t);p.notify('Запись создана: '+t);if(k==='Заявка на ТО'||k==='Безопасность')raise('TPA-01','crit','Обращение: '+t+' — '+d)},className:'rounded-xl border border-[#2A3241] bg-[#161B24] p-5 text-left transition-colors hover:bg-[#1B212C]'},
+    h('span',{className:'flex items-center gap-3 text-lg font-bold'},h(Ic,{n:'phone',c:'h-6 w-6 text-slate-300'}),t),
+    h('span',{className:'mt-2 block text-sm text-slate-400'},d),
+    h('span',{className:'mt-3 block text-xs text-slate-500'},'Нажмите — зафиксировать обращение в журнале смены'))));
+}
+
+/* ИИ-подсказки: риск считается по текущим данным */
+function AiTips(p){
+  const {short,oee}=p,lvl=short>100?['ВЫСОКИЙ',RED]:short>30?['СРЕДНИЙ',WARN]:['НИЗКИЙ',OK];
+  return h('div',{className:'space-y-5'},
+    h(Card,{cls:'!p-5'},h('div',{className:'flex items-center gap-4'},h('span',{style:{color:lvl[1]}},h(Ic,{n:'alert',c:'h-8 w-8'})),
+      h('div',null,h('p',{className:'text-lg font-bold'},'Риск срыва плана: ',h('span',{style:{color:lvl[1]}},lvl[0])),h('p',{className:'text-sm text-slate-400'},`Недовыпуск ${short} шт · OEE ${oee}% — оценка обновляется вместе с данными смены`)))),
+    h('div',{className:'grid gap-4 md:grid-cols-3'},RECS.map(r=>h(Card,{key:r.t,cls:'!p-5'},
+      h('div',{className:'flex items-center justify-between'},h('span',{className:'text-amber-300'},h(Ic,{n:r.ic,c:'h-6 w-6'})),h(Tag,{c:OK},r.gain)),
+      h('h3',{className:'mt-4 text-lg font-bold'},r.t),h('p',{className:'mt-2 text-sm leading-relaxed text-slate-400'},r.d)))));
+}
+
+/* Сдача смены: итоги собираются сами */
+function Handover(p){
+  const {made,scrap,oee,short,todo,chk,log,note,setNote,done,setDone,addLog,nav,notify}=p;
+  const nc=Object.values(chk).filter(Boolean).length,tot=LISTS.reduce((a,l)=>a+l[1].length,0);
+  const rows=[['Выпуск',made+' шт'],['Брак',scrap+' шт'],['Недовыпуск',short+' шт'],['OEE',oee+'%'],['Остановки подтверждены',(STOPS.length-todo)+' из '+STOPS.length],['Чек-листы',nc+' из '+tot],['Записей в журнале',log.length]];
+  const send=()=>{if(todo){notify('Сначала подтвердите остановки: '+todo);nav('stops');return}setDone(true);addLog('Передача','Смена сдана. '+note);notify('Смена сдана руководителю')};
+  return h('div',{className:'grid gap-5 lg:grid-cols-2'},
+    h(Card,{cls:'!p-5 self-start'},h('h2',{className:H2+' mb-3'},'Итоги смены'),rows.map(([a,b])=>h('div',{key:a,className:'flex justify-between border-t border-[#2A3241] py-3'},h('span',{className:'text-slate-400'},a),h('span',{className:'font-bold'},b))),h('button',{onClick:()=>EXP('Отчёт смены S01 · TPA-01',rows.map(([a,b])=>a+': '+b).join('\n')+'\n\nЗаметки: '+(note||'—')),className:BF+' mt-4 w-full'},'Сформировать текст отчёта')),
+    h(Card,{cls:'!p-5 self-start'},h('h2',{className:H2+' mb-3'},'Заметки следующей смене'),
+      h('textarea',{value:note,onChange:e=>setNote(e.target.value),rows:6,placeholder:'Состояние станка, что доделать, на что обратить внимание',className:INP}),
+      done?h('div',{className:'mt-4 flex items-center justify-between gap-3'},h(Tag,{c:OK},'Смена сдана'),h('button',{onClick:()=>setDone(false),className:BF},'Отменить')):h('button',{onClick:send,className:BR+' mt-4 w-full'},'Сдать смену руководителю')));
+}
+
+/* Настройки: удобство при работе весь день */
+const CSV_HEAD='тип;начало;конец;сигнал_станка;запись_мастера;значение';
+const CSV_TPL='\ufeff'+[CSV_HEAD,'смена;08:00;16:00;;;','план;;;;;1500','выпуск;;;;;1368','брак;;;;;68','остановка;09:40;10:10;Зафиксировано падение давления в контуре;Устранили течь, после проверки запустились;','перерыв;12:00;12:30;;;','переналадка;13:20;13:50;;;','остановка;14:35;15:05;Датчик подачи: материал на линии отсутствует;Плановая переналадка на другой формат;'].join('\n');
+function parseShiftCsv(text,name){const err=[],warn=[],E=(r,m)=>err.push({r,m}),W=(r,m)=>warn.push({r,m});
+ if(typeof text!=='string'||!text.trim())return{err:[{r:0,m:'Файл пустой'}],warn};
+ if(text.includes('\ufffd'))return{err:[{r:0,m:'Файл не в кодировке UTF-8. Сохраните его как «CSV UTF-8»'}],warn};
+ const lines=text.replace(/^\ufeff/,'').split(/\r?\n/).map((l,i)=>[i+1,l]).filter(x=>x[1].trim());
+ if(lines.length>200)return{err:[{r:0,m:'Слишком много строк (больше 200)'}],warn};
+ const sep=lines[0][1].includes(';')?';':',',head=lines[0][1].split(sep).map(x=>x.trim().toLowerCase()),want=CSV_HEAD.split(';');
+ if(want.some((w,i)=>head[i]!==w))return{err:[{r:lines[0][0],m:'Заголовок должен быть: '+CSV_HEAD}],warn};
+ if(lines.length<2)return{err:[{r:0,m:'В файле только заголовок, данных нет'}],warn};
+ const tm=v=>{const x=/^(\d{1,2}):(\d{2})$/.exec((v||'').trim());if(!x)return null;const a=+x[1],b=+x[2];return a>23||b>59?null:a*60+b},num=v=>/^\d+$/.test((v||'').trim())?+v.trim():null;
+ let sh=null,val={},iv=[];
+ for(const [r,l] of lines.slice(1)){const c=l.split(sep).map(x=>x.trim()),k=(c[0]||'').toLowerCase();
+  if(c.length>6){E(r,'Лишние столбцы: в тексте не должно быть символа «'+sep+'»');continue}
+  if(k==='смена'){const a=tm(c[1]),b=tm(c[2]);if(sh)E(r,'Строка «смена» повторяется');else if(a===null||b===null)E(r,'Время смены в формате ЧЧ:ММ (00:00–23:59)');else if(b<=a)E(r,'Конец смены должен быть позже начала (смены через полночь не поддерживаются)');else if(b-a<60||b-a>720)E(r,'Смена должна длиться от 1 до 12 часов');else sh={a,b,r}}
+  else if(k==='план'||k==='выпуск'||k==='брак'){const v=num(c[5]);if(val[k])E(r,'Строка «'+k+'» повторяется');else if(v===null)E(r,'«'+k+'»: в столбце «значение» нужно целое число не меньше нуля');else val[k]={v,r}}
+  else if(k==='остановка'||k==='перерыв'||k==='переналадка'){const a=tm(c[1]),b=tm(c[2]);if(a===null||b===null)E(r,'Время в формате ЧЧ:ММ (00:00–23:59)');else if(b<=a)E(r,'Конец должен быть позже начала');else iv.push({r,k,a,b,sig:c[3]||'',note:c[4]||''})}
+  else E(r,'Неизвестный тип «'+(c[0]||'')+'». Допустимо: смена, план, выпуск, брак, остановка, перерыв, переналадка')}
+ if(!sh&&!err.some(x=>/смен/.test(x.m)))E(0,'Нет строки «смена» с началом и концом');
+ ['план','выпуск','брак'].forEach(k=>{if(!val[k]&&!err.some(x=>x.m.includes('«'+k+'»')))E(0,'Нет строки «'+k+'»')});
+ if(val['план']&&val['план'].v<=0)E(val['план'].r,'План должен быть больше нуля');
+ if(val['брак']&&val['выпуск']&&val['брак'].v>val['выпуск'].v)E(val['брак'].r,'Брак ('+val['брак'].v+') больше выпуска ('+val['выпуск'].v+')');
+ if(val['план']&&val['выпуск']&&val['выпуск'].v>val['план'].v)W(val['выпуск'].r,'Выпуск больше плана, проверьте значения');
+ iv.sort((x,y)=>x.a-y.a);let prev=null;iv.forEach(x=>{if(sh&&(x.a<sh.a||x.b>sh.b))E(x.r,'Интервал '+hm(x.a)+'–'+hm(x.b)+' выходит за границы смены');if(prev&&x.a<prev.b)E(x.r,'Пересекается с интервалом из строки '+prev.r);if(!prev||x.b>prev.b)prev=x;if(x.k==='остановка'&&!x.sig&&!x.note)W(x.r,'Остановка без сообщения станка и записи мастера: причину укажет мастер')});
+ if(sh&&iv.filter(x=>x.k==='перерыв').reduce((a,x)=>a+x.b-x.a,0)>=sh.b-sh.a)E(0,'Перерывы занимают всё время смены');
+ if(err.length)return{err,warn};
+ const segs=[],stops=[];let cur=sh.a;
+ iv.forEach(x=>{if(x.a>cur)segs.push([cur-sh.a,x.a-cur,'w','Работа']);const d=x.b-x.a;if(x.k==='остановка'){segs.push([x.a-sh.a,d,'r','Остановка',stops.length]);stops.push({t:hm(x.a)+'–'+hm(x.b),machine:x.sig||'(нет сообщения станка)',master:x.note||'(нет заметки мастера)'})}else segs.push([x.a-sh.a,d,x.k==='перерыв'?'b':'h',x.k==='перерыв'?'Перерыв':'Переналадка']);cur=x.b});
+ if(cur<sh.b)segs.push([cur-sh.a,sh.b-cur,'w','Работа']);
+ return{err,warn,shift:{name:name||'файл',start:sh.a,len:sh.b-sh.a,plan:val['план'].v,made:val['выпуск'].v,scrap:val['брак'].v,segs,stops}}}
+function ImportCard(){const [res,setRes]=useState(null),[txt,setTxt]=useState(''),[nm,setNm]=useState('');
+ const check=(t,n)=>setRes(parseShiftCsv(t,n));
+ const onFile=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>204800){setRes({err:[{r:0,m:'Файл больше 200 КБ'}],warn:[]});return}
+  const fr=new FileReader();fr.onload=()=>{const t=String(fr.result);setTxt(t);setNm(f.name);check(t,f.name)};fr.onerror=()=>setRes({err:[{r:0,m:'Не удалось прочитать файл'}],warn:[]});fr.readAsText(f,'utf-8')};
+ const apply=()=>{const x=res.shift;try{localStorage.setItem('ws.shift',JSON.stringify(x));localStorage.setItem('ws.made2',JSON.stringify(x.made));localStorage.setItem('ws.scrap',JSON.stringify(x.scrap));['ws.dec','ws.done','ws.alerts'].forEach(k=>localStorage.removeItem(k))}catch(e){setRes({err:[{r:0,m:'Не удалось сохранить данные в браузере'}],warn:[]});return}location.reload()};
+ const back=()=>{try{['ws.shift','ws.made2','ws.scrap','ws.dec','ws.done'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+ const L=(x,c)=>h('li',{key:x.r+x.m,className:'text-sm',style:{color:c}},(x.r?'Строка '+x.r+': ':'')+x.m);
+ return h(Card,{cls:'!p-5 lg:col-span-2'},h('h2',{className:H2},'Данные смены из CSV'),
+  h('p',{className:'mt-1 text-sm text-slate-400'},'Источник данных сейчас: '+SRC+'. Формат файла придуман для прототипа: файлов кейса в проекте не было.'),
+  h('div',{className:'my-4 flex flex-wrap items-center gap-3'},h('button',{onClick:()=>EXP('Шаблон CSV',CSV_TPL),className:BF},'Шаблон CSV'),
+   h('label',{className:BR+' fl cursor-pointer'},'Выбрать файл CSV',h('input',{type:'file',accept:'.csv,.txt,text/csv,text/plain',onChange:onFile,className:'sr-only'})),
+   SH&&h('button',{onClick:back,className:BF},'Вернуться к демо-данным')),
+  h('textarea',{value:txt,onChange:e=>setTxt(e.target.value),rows:4,placeholder:'Или вставьте CSV сюда','aria-label':'Текст CSV',className:INP+' font-mono text-xs'}),
+  h('button',{onClick:()=>check(txt,nm||'вставленный текст'),className:BF+' mt-3'},'Проверить текст'),
+  res&&h('div',{className:'mt-4',role:'status'},res.err.length?h('div',null,h('p',{className:'mb-1 font-semibold text-[#F87171]'},'Найдено ошибок: '+res.err.length+'. Данные не применены.'),h('ul',{className:'list-disc space-y-1 pl-5'},res.err.slice(0,15).map(x=>L(x,'#F87171'))),res.err.length>15&&h('p',{className:'text-sm text-slate-400'},'… и ещё '+(res.err.length-15))):h('p',{className:'font-semibold text-emerald-400'},'Ошибок нет. Остановок: '+res.shift.stops.length+', выпуск '+res.shift.made+' шт, брак '+res.shift.scrap+' шт, план '+res.shift.plan+' шт.'),
+   res.warn.length>0&&h('ul',{className:'mt-2 list-disc space-y-1 pl-5'},res.warn.map(x=>L(x,'#FBBF24'))),
+   !res.err.length&&h('button',{onClick:apply,className:BR+' mt-3'},'Применить и пересчитать')))}
+function Recon(){const made=rd('ws.made2',1368),scrap=rd('ws.scrap',68),q=made?(made-scrap)/made:0,K=calcOEE(q,made),o=K.oee*100,mp=Math.abs(o-76)<=.5;
+ const rows=[['Источник данных',SRC],['Смена',hm(T0)+'–'+hm(T0+LEN)+' ('+LEN+' мин)'],['Перерывы',K.brk+' мин'],['Плановое время (смена − перерывы)',K.planned+' мин'],['Остановки',K.stops+' мин'],['Переналадка',K.setup+' мин'],['Время работы',K.run+' мин'],['Выпуск / брак / план',made+' / '+scrap+' / '+PLAN+' шт'],['Доступность = работа / плановое время',(K.A*100).toFixed(1)+'%'],['Производительность'+(K.Pknown?'':' (паспорт не задан, принято 100%)'),(K.P*100).toFixed(1)+'%'],['Качество = (выпуск − брак) / выпуск',(q*100).toFixed(1)+'%'],['OEE = доступность × производительность × качество',o.toFixed(1)+'%']];
+ const v=!SH&&!K.Pknown?(mp?[OK,'Совпало с контрольным значением ≈ 76%']:[RED,'Не совпало с контрольным значением ≈ 76%']):[WARN,SH?'Контрольное значение 76% относится к демо-данным TPA-01: для загруженных данных контроля нет':'Контроль ≈ 76% применим, пока паспорт станка не задан'];
+ return h('div',null,TB(['Показатель','Значение'],rows),h('p',{className:'mt-3 text-xs text-slate-400'},'Расчёт по данным этого устройства.'),h('div',{className:'mt-2'},h(Tag,{c:v[0]},v[1])))}
+function PassportCard(){const [mp,setMp]=useStore('ws.mp',{cyc:0,cav:1});
+ const F=(k,l,min,step,ph,fix)=>h('label',{key:k,className:'block'},h('span',{className:'mb-1 block text-sm text-slate-300'},l),h('input',{type:'number',min,step,inputMode:'decimal',value:mp[k]||'',placeholder:ph,onChange:e=>setMp(o=>({...o,[k]:fix(+e.target.value)})),className:INP}));
+ return h(Card,{cls:'!p-5 lg:col-span-2'},h('h2',{className:H2},'Паспорт станка: производительность'),h('p',{className:'mb-4 mt-1 text-sm text-slate-400'},'Время цикла и число гнёзд берутся из паспорта пресс-формы. Пока они не заданы, производительность принимается 100%, и OEE завышен.'),
+  h('div',{className:'grid gap-4 sm:grid-cols-2'},F('cyc','Идеальное время цикла, с',0,'0.1','не задано',v=>Math.max(0,v||0)),F('cav','Число гнёзд',1,'1','1',v=>Math.max(1,Math.round(v||1)))))}
+function Settings(p){
+  const {size,setSize}=p;
+  const [ask,setAsk]=useState(false);const reset=()=>{try{Object.keys(localStorage).filter(k=>/^(ws|pilot)\./.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+  return h('div',{className:'grid gap-5 lg:grid-cols-2'},
+    h(Card,{cls:'!p-5'},h('h2',{className:H2},'Размер текста'),h('p',{className:'mb-4 mt-1 text-sm text-slate-400'},'Крупный текст и кнопки удобнее в перчатках и при долгой работе'),
+      h('div',{className:'flex flex-wrap gap-2'},[[14,'Мелкий'],[16,'Обычный'],[18,'Крупный'],[20,'Очень крупный']].map(([v,l])=>h('button',{key:v,onClick:()=>setSize(v),className:CHIP(v===size)+' flex-1'},l)))),
+    h(Card,{cls:'!p-5'},h('h2',{className:H2},'Данные смены'),h('p',{className:'mb-4 mt-1 text-sm text-slate-400'},'Записи, счётчики, чек-листы и черновики сохраняются автоматически в этом браузере, а в общей версии ещё и передаются в кабинет руководителя.'),ask?h('div',{className:'flex flex-wrap items-center gap-2'},h('span',{className:'text-sm text-[#F87171]'},'Удалить все записи и счётчики?'),h('button',{onClick:reset,className:BR},'Да, сбросить'),h('button',{onClick:()=>setAsk(false),className:BF},'Отмена')):h('button',{onClick:()=>setAsk(true),className:BF},'Сбросить демо-данные')),h(PassportCard),h(ImportCard));
+}
+
+/* Каталог функций — выезжает справа по кнопке «три полоски» */
+function Drawer({sec,nav,close,go,badge,q,setQ}){
+  const items=NAV.filter(n=>(n[2]+' '+n[3]).toLowerCase().includes(q.toLowerCase()));
+  return h('div',{className:'fixed inset-0 z-50 flex justify-end bg-black/60',onClick:close},
+    h('aside',{className:'drw flex h-full w-[340px] max-w-[88vw] flex-col border-l border-[#2A3241] bg-[#1B212C]',style:{paddingTop:'env(safe-area-inset-top,0px)',paddingBottom:'env(safe-area-inset-bottom,0px)'},onClick:e=>e.stopPropagation()},
+      h('div',{className:'flex items-center justify-between px-5 py-4'},h('h2',{className:'text-lg font-bold'},'Каталог функций'),h('button',{onClick:close,'aria-label':'Закрыть',className:'rounded-lg p-2 text-slate-400 hover:bg-white/10'},h(Ic,{n:'x'}))),
+      h('div',{className:'px-5 pb-3'},h('input',{value:q,onChange:e=>setQ(e.target.value),placeholder:'Найти функцию…',className:INP})),
+      h('nav',{className:'flex-1 overflow-y-auto px-3'},items.map(([id,ic,t,d])=>h('button',{key:id,onClick:()=>nav(id),className:'mb-1 flex w-full items-center gap-3 rounded-lg border-l-4 px-3 py-3 text-left transition-colors hover:bg-white/5 '+(id===sec?'border-[#10B981] bg-white/5':'border-transparent')},
+        h('span',{className:'text-slate-300'},h(Ic,{n:ic,c:'h-6 w-6'})),
+        h('span',{className:'min-w-0 flex-1'},h('span',{className:'block text-[15px] font-semibold'},t),h('span',{className:'block truncate text-xs text-slate-400'},d)),
+        badge[id]>0&&h('span',{className:'rounded-full bg-[#DC2626] px-2 py-0.5 text-xs font-bold text-white'},badge[id]),
+        h('kbd',{className:'rounded border border-[#2A3241] px-1.5 text-xs text-slate-500'},NAV.findIndex(n=>n[0]===id)+1)))),
+      h('div',{className:'border-t border-[#2A3241] p-4'},h('button',{onClick:()=>go('role'),className:BF+' w-full'},h(Ic,{n:'swap',c:'h-4 w-4'}),'Сменить роль'),h('p',{className:'mt-3 text-center text-xs text-slate-500'},'Клавиши 1–9 — быстрый переход · Esc — закрыть'))));
+}
+
+
+const MS={RUNNING:['RUNNING',OK],STOPPED:['STOPPED',RED],NO_SIGNAL:['NO_SIGNAL',IDLE],MAINTENANCE:['MAINTENANCE',WARN]};
+const Gauge=({v,s=170})=>{const r=70,c=2*Math.PI*r*.75;return h('svg',{viewBox:'0 0 180 180',width:s,height:s},h('circle',{cx:90,cy:90,r,fill:'none',stroke:'#2A3241',strokeWidth:12,strokeDasharray:c+' 999',transform:'rotate(135 90 90)',strokeLinecap:'round'}),h('circle',{cx:90,cy:90,r,fill:'none',stroke:OK,strokeWidth:12,strokeDasharray:(c*v/100)+' 999',transform:'rotate(135 90 90)',strokeLinecap:'round',style:{filter:'drop-shadow(0 0 7px '+OK+')'}}),h('text',{x:90,y:98,textAnchor:'middle',fill:'#F5F7FA',fontSize:38,fontWeight:800},v+'%'))};
+const useSort=rows=>{const [k,setK]=useState(-1),[d,setD]=useState(1);const r=k<0?rows:[...rows].sort((a,b)=>(a[k]>b[k]?1:-1)*d);const th=(l,i)=>h('th',{key:l,onClick:()=>{k===i?setD(-d):(setK(i),setD(1))},className:'cursor-pointer select-none px-3 py-3 font-semibold hover:text-[#10B981]'},l+(k===i?(d>0?' ↑':' ↓'):''));return [r,th]};
+function LiveMon({notify}){
+  const [m,setM]=useState([{n:'TPA-01',s:'RUNNING',oee:78,out:1368,sc:68,rate:92,ev:'Запуск после проверки · 10:12'},{n:'TPA-02',s:'STOPPED',oee:64,out:1190,sc:51,rate:0,ev:'Нет сырья на подаче · 14:35'}]);
+  const [t,setT]=useState(0);
+  useEffect(()=>{const i=setInterval(()=>{setT(x=>x+1);},1000),j=setInterval(()=>setM(a=>a.map(x=>x.s==='RUNNING'?{...x,out:x.out+(Math.random()<.7?1:2)}:x)),3000);return()=>{clearInterval(i);clearInterval(j)}},[]);
+  const set=(i,s)=>{setM(a=>a.map((x,j)=>j===i?{...x,s,rate:s==='RUNNING'?90:0,ev:'Статус → '+s+' · '+new Date().toTimeString().slice(0,5)}:x));notify(m[i].n+' → '+s);if(s==='STOPPED')raise(m[i].n,'crit',m[i].n+' остановлен');else if(s==='NO_SIGNAL')raise(m[i].n,'crit',m[i].n+': нет сигнала с датчиков');else if(s==='MAINTENANCE')raise(m[i].n,'warn',m[i].n+' переведён в обслуживание')};
+  const tot=m.reduce((a,x)=>a+x.out,0);
+  return h('div',{className:'space-y-5'},
+    h('div',{className:'grid gap-4 sm:grid-cols-2 xl:grid-cols-4'},h(Stat,{l:'Смена S01',v:[20400+t].map(q=>[Math.floor(q/3600),Math.floor(q/60)%60,q%60].map(n=>String(n).padStart(2,'0')).join(':'))[0],u:'прошло'}),h(Stat,{l:'Выпуск сейчас',v:tot.toLocaleString('ru-RU'),u:'шт'}),h(Stat,{l:'Текущий OEE',v:Math.round(m.reduce((a,x)=>a+x.oee,0)/m.length),u:'%'}),h(Stat,{l:'Прогноз смены',v:Math.round(tot+m.reduce((a,x)=>a+x.rate,0)*(28800-20400-t)/3600).toLocaleString('ru-RU'),u:'шт'})),
+    h('div',{className:'grid gap-5 lg:grid-cols-2'},m.map((x,i)=>{const [l,c]=MS[x.s];return h(Card,{key:x.n,cls:'!p-5 '+(x.s==='STOPPED'?'st-stop':x.s==='MAINTENANCE'?'st-warn':x.s==='NO_SIGNAL'?'st-idle':'')},
+      h('div',{className:'flex items-center justify-between'},h('h2',{className:H2},x.n),h('span',{className:'inline-flex items-center gap-2 text-sm font-bold',style:{color:c}},h(Dot,{c,s:8}),l)),
+      h('div',{className:'mt-4 grid grid-cols-4 gap-3 text-center'},[['OEE',x.oee+'%'],['Выпуск',x.out],['Брак',x.sc],['шт/ч',x.rate]].map(([a,b])=>h('div',{key:a,className:'rounded-lg bg-[#1B212C] p-3'},h('p',{className:'text-xs text-slate-400'},a),h('p',{className:'kpi mt-1 text-2xl'},b)))),
+      h('p',{className:'mt-3 text-sm text-slate-400'},'Последнее событие: '+x.ev),
+      h('div',{className:'mt-4 flex flex-wrap gap-2'},Object.keys(MS).map(k=>h('button',{key:k,onClick:()=>set(i,k),className:CHIP(k===x.s)+' !px-3 !py-2.5 text-xs'},k))))})),
+    h('div',{className:'grid gap-5 lg:grid-cols-2'},
+      h(Card,{cls:'!p-5'},h('h2',{className:H2+' mb-4'},'Динамика выпуска, шт/ч · симуляция потока'),h(Bars,{d:[92,88,90,70,60,85,91,89,84+(t%9)],lb:['8','9','10','11','12','13','14','15','16'],hh:140})),
+      h(Card,{cls:'!p-5'},h('h2',{className:H2+' mb-4'},'Лента событий'),[['14:35','TPA-02','Остановка: нет сырья',RED],['12:02','TPA-01','Рекорд выпуска часа',OK],['10:12','TPA-01','Запуск после проверки',OK],['09:40','TPA-01','Падение давления',WARN]].map(([a,b,c,d])=>h('div',{key:a,className:'mb-3 flex items-center gap-3 text-sm'},h(Dot,{c:d,s:8}),h('span',{className:'w-12 text-slate-400'},a),h('b',{className:'w-16'},b),h('span',{className:'text-slate-300'},c))))));
+}
+const PD={'Смена':[76,[70,74,78,80,77,75,76],[['S01',76],['S02',81]]],'7 дней':[79,[66,70,72,69,75,78,74],[['S01',77],['S02',82]]],'Месяц':[80,[72,74,73,77,79,78,80],[['S01',78],['S02',83]]]};
+function RepMaster({notify}){
+  const [pr,setPr]=useState('Смена');
+  return h('div',{className:'space-y-5'},
+    h('div',{className:'flex flex-wrap items-center gap-2'},['Смена','7 дней','Месяц'].map(p=>h('button',{key:p,onClick:()=>setPr(p),className:CHIP(p===pr)},p)),h('button',{onClick:()=>EXP('Отчёт OEE · '+pr,csv([['Показатель','Значение'],['OEE, %',PD[pr][0]],...PD[pr][2].map(([l,v])=>['OEE смены '+l+', %',v]),...PD[pr][1].map((v,i)=>['OEE, точка '+(i+1)+', %',v])])),className:BR+' ml-auto'},h(Ic,{n:'down',c:'h-4 w-4'}),'Экспорт')),
+    h('div',{className:'grid gap-5 lg:grid-cols-3'},h(Card,{cls:'dkcard !p-5 flex flex-col items-center'},h('p',{className:'self-start text-sm text-slate-400'},'OEE за '+pr.toLowerCase()),h(Gauge,{v:PD[pr][0]})),
+      h(Card,{cls:'!p-5 lg:col-span-2'},h('h2',{className:H2+' mb-4'},'Сравнение смен'),PD[pr][2].map(([l,v])=>h(Meter,{key:l,l:'Смена '+l,v})),h('p',{className:'text-sm text-slate-400'},'Простои S01: 2 ч 05 м · S02: 1 ч 10 м'))),
+    h('div',{className:'grid gap-5 lg:grid-cols-2'},h(Card,{cls:'!p-5'},h('h2',{className:H2+' mb-4'},'История OEE'),h(Bars,{d:PD[pr][1],lb:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],hh:130})),
+      h(Card,{cls:'!p-5'},h('h2',{className:H2+' mb-4'},'Брак по причинам'),WHY.map((w,i)=>h(Meter,{key:w,l:w,v:[34,26,18,14,8][i],c:WARN})))));
+}
+
+function Waterfall(){const lo=1300,hi=1500,H=150,k=H/(hi-lo);
+  const B=[['План',1500,1300,OK],['Поломка',1500,1448,RED],['Нет сырья',1448,1410,WARN],['Переналадка',1410,1386,WARN],['Прочее',1386,1368,IDLE],['Факт',1368,1300,'#0E2B22']];
+  return h('div',null,h('div',{className:'flex gap-3',style:{height:H+34}},B.map(([l,t,b,c])=>h('div',{key:l,className:'relative flex-1'},
+    h('span',{className:'absolute left-0 right-0 text-center text-xs font-bold',style:{bottom:(t-lo)*k+H*0+4+ (0)}},''),
+    h('i',{className:'absolute left-0 right-0 block rounded',style:{bottom:(b-lo)*k+22,height:Math.max(3,(t-b)*k),background:c}}),
+    h('span',{className:'absolute left-0 right-0 text-center text-xs font-bold',style:{bottom:(t-lo)*k+26}},(t===1500&&b===1300?'1 500':t===1368&&b===1300?'1 368':'−'+(t-b))),
+    h('span',{className:'absolute bottom-0 left-0 right-0 text-center text-[11px] text-slate-400'},l)))),
+    h('p',{className:'mt-2 text-xs text-slate-400'},'Ось начинается с 1 300 шт · от плана 1 500 до факта 1 368 шт'))}
+function StopsPlus(p){return h('div',{className:'space-y-5'},h(Stops,p),h(Card,{cls:'!p-5'},h('h2',{className:H2+' mb-1'},'Waterfall потерь выпуска'),h('p',{className:'mb-4 text-sm text-slate-400'},'Куда ушли 132 шт плана: по причинам остановок и брака'),h(Waterfall)))}
+
+function Workspace({go,notify}){
+  const [sec,setSec]=useState('home'),[open,setOpen]=useState(false),[q,setQ]=useState(''),[status,setStatus]=useStore('ws.status','work'),[sel,setSel]=useState(0);
+  const [made,setMade]=useStore('ws.made2',1368),[scrap,setScrap]=useStore('ws.scrap',68),[log,setLog]=useStore('ws.log',SEED),[dec,setDec]=useStore('ws.dec',{});
+  const [chk,setChk]=useStore('ws.chk',{'0.0':1,'0.1':1,'0.2':1,'0.3':1,'0.4':1}),[note,setNote]=useStore('ws.note',''),[draft,setDraft]=useStore('ws.draft',''),[size,setSize]=useStore('ws.size',16),[done,setDone]=useStore('ws.done',false);
+  useEffect(()=>{document.documentElement.style.fontSize=size+'px';return()=>{document.documentElement.style.fontSize=''}},[size]);
+  useEffect(()=>{const f=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='Escape')setOpen(false);const i=+e.key;if(i>=1&&i<=NAV.length)setSec(NAV[i-1][0])};addEventListener('keydown',f);return()=>removeEventListener('keydown',f)},[]);
+  const online=useOnline(),caps=useCaps(),[sync,setSync]=useState('off');useEffect(()=>{if(!caps.db)return;const t=setTimeout(()=>{caps.db.doc(SHIFT).set({made,scrap,status,done,dec:JSON.stringify(dec),log:JSON.stringify(log.slice(0,15)),oee:Math.round(calcOEE((made-scrap)/(made||1),made).oee*100),n:STOPS.length,src:SRC,ts:Date.now()}).then(()=>setSync('ok'),()=>setSync('ro'))},800);return()=>clearTimeout(t)},[caps.db,made,scrap,status,done,dec,log]);const qual=made?(made-scrap)/made:1,oee=Math.round(calcOEE(qual,made).oee*100),short=Math.max(0,PLAN-made),todo=STOPS.filter((_,i)=>!dec[i]).length;
+  const addLog=(k,x)=>setLog(l=>[{id:Date.now(),t:new Date().toTimeString().slice(0,5),k,x},...l]);
+  const nav=s=>{setSec(s);setOpen(false);scrollTo(0,0)};
+  const p={made,setMade,scrap,setScrap,log,setLog,dec,setDec,chk,setChk,note,setNote,draft,setDraft,size,setSize,done,setDone,status,setStatus,sel,setSel,qual,oee,short,todo,addLog,nav,notify};
+  const Sec={live:LiveMon,reports:RepMaster,home:Home,output:Output,stops:StopsPlus,log:Journal,tasks:Tasks,calls:Calls,ai:AiTips,handover:Handover,settings:Settings}[sec];
+  const cur=NAV.find(n=>n[0]===sec),[sl,sc]=ST[status];
+  return h('div',{className:'ws'},
+    h('header',{className:'sticky z-30 border-b border-[#2A3241] bg-[#0D1015]',style:{top:'env(safe-area-inset-top,0px)'}},
+      h('div',{className:'mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:px-8'},
+        h(LogoRaduga,{s:36}),
+        h('div',{className:'min-w-0 flex-1'},h('p',{className:'truncate text-base font-bold tracking-tight md:text-lg'},'Смена S01 · станок TPA-01'),h('p',{className:'flex items-center gap-2 text-xs text-slate-400'},h(Dot,{c:sc,s:7}),sl+' · '+cur[2]+({ok:' · синхронизация: общая база',ro:' · только просмотр (нет права записи)',off:''}[sync])+(online?'':' · нет сети: данные хранятся на устройстве'))),
+        h('button',{onClick:()=>nav('log'),className:BF},h(Ic,{n:'plus',c:'h-4 w-4'}),h('span',{className:'hidden sm:inline'},'Запись')),
+        h('button',{onClick:()=>setOpen(true),'aria-label':'Каталог функций',className:'relative rounded-lg border border-[#2A3241] bg-[#1B212C] p-2.5 transition-colors hover:bg-[#212836]'},h(Ic,{n:'menu',c:'h-6 w-6'}),todo>0&&h('span',{className:'absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-xs font-bold text-white'},todo)))),
+    h('main',{className:'mx-auto max-w-7xl px-4 pt-6 pb-24 md:px-8 md:pb-8'},h('h1',{className:'mb-5 text-2xl font-extrabold tracking-tight md:text-3xl'},cur[2]),h(Sec,p)),
+    h('nav',{className:'fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#2A3241] bg-white md:hidden',style:{paddingBottom:'env(safe-area-inset-bottom,0px)'}},[['home','home','Главная'],['stops','alert','Остановки'],['live','live','Live'],['reports','chart','Отчёт']].map(([id,ic,t])=>h('button',{key:id,onClick:()=>nav(id),className:'flex flex-col items-center gap-1 py-2 text-xs font-semibold '+(sec===id?'text-[#10B981]':'text-slate-400')},h(Ic,{n:ic,c:'h-6 w-6'}),t)),h('button',{onClick:()=>setOpen(true),className:'flex flex-col items-center gap-1 py-2 text-xs font-semibold text-slate-400'},h(Ic,{n:'menu',c:'h-6 w-6'}),'Ещё')),
+    open&&h(Drawer,{sec,nav,go,q,setQ,badge:{stops:todo},close:()=>setOpen(false)}));
+}
+
+
+const Sel=({v,set,opts})=>h('select',{value:v,onChange:e=>set(e.target.value),className:FIELD},opts.map(o=>h('option',{key:o,value:o},o)));
+
+/* ---------- 4. Руководитель: 5 разделов ---------- */
+const MN=[['ov','home','Обзор завода'],['eq','chart','Оборудование'],['op','book','Операторы'],['ai','spark','Аналитика (демо)'],['rp','down','Отчёты'],['pl','check','Пилот и ROI']];
+const Bars=({d,c=OK,hh=120,lb})=>h('div',{className:'flex items-end gap-1.5',style:{height:hh}},d.map((v,i)=>h('div',{key:i,className:'flex h-full flex-1 flex-col justify-end gap-1 text-center'},h('i',{className:'block w-full rounded-t',style:{height:v+'%',background:v<70?RED:v<80?WARN:c,opacity:.9}}),lb&&h('span',{className:'text-[10px] text-slate-400'},lb[i]))));
+const Kpi=({l,v,s,c})=>h(Card,{cls:'!p-5'},h('p',{className:'text-xs uppercase tracking-wider text-slate-400'},l),h('p',{className:'kpi mt-3 text-4xl',style:{color:c}},v),h('p',{className:'mt-2 text-sm text-slate-400'},s));
+const Meter=({l,v,c})=>h('div',{className:'mb-3'},h('div',{className:'mb-1 flex justify-between text-sm'},h('span',{className:'text-slate-300'},l),h('b',null,v+'%')),h('div',{className:'h-2 overflow-hidden rounded-full bg-white/10'},h('i',{className:'fillx block h-full rounded-full',style:{width:v+'%',background:c||(v<70?RED:v<80?WARN:OK)}})));
+const Sec2=({t,children,cls=''})=>h(Card,{cls:'!p-5 '+cls},h('h2',{className:'mb-4 text-lg font-bold tracking-tight'},t),children);
+const EQ=[['TPA-01',78,91,89,96,'work','2 ч 05 м'],['TPA-02',64,82,84,93,'stop','4 ч 40 м']];
+const OPS=[['Иванов А.С.','TPA-01','S01',1368,1500,91,'420 000 ₸'],['Серикова Д.Н.','TPA-02','S01',1190,1500,79,'410 000 ₸'],['Ахметов Б.К.','TPA-01','S02',1442,1500,96,'420 000 ₸'],['Козлов Р.В.','TPA-02','S02',1015,1500,68,'405 000 ₸'],['Омарова Л.Т.','TPA-01','S02',1310,1500,87,'415 000 ₸']];
+const Skel=()=>h('div',{className:'grid gap-5 md:grid-cols-3'},[0,1,2,3,4,5].map(i=>h('div',{key:i,className:'glass h-32 animate-pulse'})));
+const rd=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+function FromMaster(){
+ const [,tick]=useState(0);useEffect(()=>{const i=setInterval(()=>tick(x=>x+1),2000);return()=>clearInterval(i)},[]);
+ const caps=useCaps(),[rem,setRem]=useState(null);useEffect(()=>{if(!caps.db)return;return caps.db.doc(SHIFT).onSnapshot(s=>setRem(s.exists?s.data():null),()=>{})},[caps.db]);const J=(v,d)=>{try{return JSON.parse(v)}catch(e){return d}};
+ const made=rem?rem.made:rd('ws.made2',1368),scrap=rem?rem.scrap:rd('ws.scrap',68),dec=rem?J(rem.dec,{}):rd('ws.dec',{}),done=rem?rem.done:rd('ws.done',false),st=rem?rem.status:rd('ws.status','work'),log=rem?J(rem.log,[]):rd('ws.log',[]);
+ const q=made?(made-scrap)/made:1,oee=rem&&rem.oee!=null?rem.oee:Math.round(calcOEE(q,made).oee*100),NS=rem&&rem.n!=null?rem.n:STOPS.length,todo=Math.max(0,NS-Object.values(dec).filter(Boolean).length),[sl,sc]=ST[st]||ST.work;
+ return h(Sec2,{t:'Данные от мастера · TPA-01, смена S01'+(rem?' · общая база, обновлено '+new Date(rem.ts).toLocaleTimeString('ru-RU'):' · только это устройство')},
+  h('div',{className:'grid grid-cols-2 gap-3 md:grid-cols-6'},[['Статус',h(Tag,{c:sc},sl)],['Выпуск',made+' шт'],['Брак',scrap+' шт'],['OEE',oee+'%'],['Причины подтверждены',(NS-todo)+' из '+NS],['Смена',done?h(Tag,{c:OK},'Сдана'):h(Tag,{c:WARN},'Не сдана')]].map(([l,v])=>h('div',{key:l,className:'rounded-lg bg-[#1B212C] p-3'},h('p',{className:'text-xs text-slate-400'},l),h('div',{className:'mt-1 text-lg font-bold'},v)))),
+  h('p',{className:'mt-3 text-sm text-slate-400'},'Последняя запись: '+(log[0]?log[0].t+' · '+log[0].k+' · '+log[0].x:'нет записей')));}
+function Overview({go}){
+  const [sh,setSh]=useState('Все'),[mc,setMc]=useState('Все');
+  const rows=ROWS.filter(r=>(sh==='Все'||r[1]===sh)&&(mc==='Все'||r[0]===mc));
+  return h('div',{className:'space-y-5'},
+    h(FromMaster),h('div',{className:'grid gap-5 lg:grid-cols-4'},h(Card,{cls:'dkcard !p-5 flex flex-col items-center'},h('p',{className:'self-start text-xs uppercase tracking-wider text-slate-400'},'OEE завода'),h(Gauge,{v:71}),h('p',{className:'text-sm text-slate-400'},'цель 85%')),
+      h('div',{className:'grid gap-5 sm:grid-cols-2 xl:grid-cols-3 lg:col-span-3'},h(Kpi,{l:'Общий выпуск',v:'2 558',s:'шт за сутки'}),h(Kpi,{l:'Выполнение плана',v:'85%',s:'план 3 000 шт',c:'#10B981'}),h(Kpi,{l:'Простои',v:'6 ч 45 м',s:'на 2 станках',c:'#EF4444'}),h(Kpi,{l:'Работают станки',v:'5 / 9',s:'остальные в простое',c:'#10B981'}),h(Kpi,{l:'Критические',v:'3',s:'требуют внимания',c:'#EF4444'}),h(Kpi,{l:'Брак',v:'2,6%',s:'−0,4 п.п. к вчера',c:'#F59E0B'}))),
+    h('div',{className:'grid gap-5 lg:grid-cols-3'},
+      h(Sec2,{t:'Критические предупреждения',cls:'lg:col-span-2'},[['TPA-02','Остановка 4 ч 40 м: нет сырья','crit'],['TPA-02','OEE 64% — ниже порога 70%','crit'],['TPA-01','Вибрация узла выше нормы на 18%','warn']].map(([m,t,k],i)=>h('div',{key:i,className:'mb-2 flex items-center gap-3 rounded-lg border border-white/5 bg-white/5 px-3 py-2.5'},h(Dot,{c:k==='crit'?RED:WARN,s:8}),h('b',{className:'text-sm'},m),h('span',{className:'flex-1 text-sm text-slate-300'},t),h(Tag,{c:k==='crit'?RED:WARN},k==='crit'?'Критично':'Внимание')))),
+      h(Sec2,{t:'Сравнение станков'},EQ.map(e=>h(Meter,{key:e[0],l:e[0],v:e[1]})))),
+    h('div',{className:'grid gap-5 lg:grid-cols-3'},
+      h(Sec2,{t:'Парето простоев'},[['Нет сырья',140],['Переналадка',65],['Поломка',48],['Перерыв',30]].map(([l,v])=>h(Meter,{key:l,l:l+' · '+v+' мин',v:Math.round(v/1.4),c:WARN}))),
+      h(Sec2,{t:'Прогноз выполнения плана'},h(Bars,{d:[28,52,71,85,92,96],lb:['10','12','14','16','18','20'],hh:100}),h('p',{className:'mt-3 text-sm text-slate-400'},'Ожидаемо к концу смены: ',h('b',{className:'text-[#10B981]'},'94% плана'))),
+      h(Sec2,{t:'Последние события'},[['14:35','TPA-02','Остановка: нет сырья',RED],['12:02','TPA-01','Рекорд выпуска часа',OK],['09:40','TPA-01','Падение давления',WARN]].map(([a,b,c,d])=>h('div',{key:a,className:'mb-3 flex items-center gap-3 text-sm'},h(Dot,{c:d,s:8}),h('span',{className:'w-11 text-slate-400'},a),h('b',null,b),h('span',{className:'truncate text-slate-300'},c))))),
+    h(Sec2,{t:'Смены и станки'},
+      h('div',{className:'mb-4 flex flex-wrap gap-2'},h(Sel,{v:sh,set:setSh,opts:['Все','S01','S02']}),h(Sel,{v:mc,set:setMc,opts:MACH})),
+      h('div',{className:'overflow-x-auto'},h('table',{className:'w-full min-w-[700px] text-left text-sm'},
+        h('thead',null,h('tr',{className:'text-xs uppercase tracking-wider text-slate-400'},['Станок','Смена','OEE','Статус','Таймлайн',''].map(c=>h('th',{key:c,className:'px-3 py-3 font-semibold'},c)))),
+        h('tbody',null,rows.length?rows.map(([m,s,o,st,p])=>{const [sl,sc]=ST[st];return h('tr',{key:m+s,className:'border-t border-white/5 hover:bg-white/5'},
+          h('td',{className:'px-3 py-3 font-semibold',style:o<70?{boxShadow:'inset 3px 0 0 '+RED}:undefined},m),h('td',{className:'px-3 py-3 text-slate-300'},s),
+          h('td',{className:'px-3 py-3 text-lg font-extrabold',style:{color:o<70?'#EF4444':o<80?'#F59E0B':'#10B981'}},o+'%'),
+          h('td',{className:'px-3 py-3'},h(Tag,{c:sc},sl)),
+          h('td',{className:'px-3 py-3'},h('div',{className:'flex h-2 w-40 gap-px overflow-hidden rounded-full'},p.split('').map((k,j)=>h('i',{key:j,className:'block flex-1',style:{background:PC[k],opacity:.85}})))),
+          h('td',{className:'px-3 py-3'},h('button',{onClick:()=>go('master'),className:BF+' !min-h-[44px]'},'Открыть')))}):h('tr',null,h('td',{colSpan:6,className:'px-3 py-10 text-center text-slate-400'},'Нет данных по выбранным фильтрам')))))));
+}
+const EQT=[['TPA-01',78,91,89,96,1368,'2 ч 05 м','В работе'],['TPA-02',64,82,84,93,1190,'4 ч 40 м','Остановка']];
+function Equip(){const [r,th]=useSort(EQT);return h('div',{className:'space-y-5'},
+  h(Sec2,{t:'Сравнительная таблица'},h('div',{className:'overflow-x-auto'},h('table',{className:'w-full min-w-[680px] text-left text-sm'},h('thead',null,h('tr',{className:'text-xs uppercase tracking-wider text-slate-400'},['Станок','OEE','Avail.','Perf.','Quality','Выпуск','Простои','Статус'].map((c,i)=>th(c,i)))),h('tbody',null,r.map(x=>h('tr',{key:x[0],className:'border-t border-white/5 hover:bg-white/5'},x.map((c,i)=>h('td',{key:i,className:'px-3 py-3 '+(i===0?'font-semibold':'text-slate-300')},i>=1&&i<=4?c+'%':c))))))) ),
+  h('div',{className:'grid gap-5 lg:grid-cols-2'},EQ.map(([m,o,a,p,q,st,d])=>{const [sl,sc]=ST[st];return h(Sec2,{key:m,t:m,cls:st==='stop'?'st-stop':''},
+    h('div',{className:'mb-4 flex items-center justify-between'},h('span',{className:'kpi text-5xl',style:{color:o<70?'#EF4444':'#F59E0B'}},o+'%'),h(Tag,{c:sc},sl)),
+    h(Meter,{l:'Availability',v:a}),h(Meter,{l:'Performance',v:p}),h(Meter,{l:'Quality',v:q}),h('p',{className:'mt-3 text-sm text-slate-400'},'Простои за сутки: ',h('b',{className:'text-slate-200'},d)))})),
+  h('div',{className:'grid gap-5 lg:grid-cols-2'},
+    h(Sec2,{t:'Производительность, шт/ч'},h(Bars,{d:[92,88,90,70,60,85,91,89],lb:['8','9','10','11','12','13','14','15'],c:OK})),
+    h(Sec2,{t:'Простои по причинам, мин'},[['Нет сырья',140],['Переналадка',65],['Поломка',48],['Перерыв',30]].map(([l,v])=>h(Meter,{key:l,l:l+' · '+v+' мин',v:Math.round(v/1.4),c:WARN})))));}
+function Oper(){const [q,setQ]=useState(''),[sf,setSf]=useState('Все'),[sh,setSh]=useState(false);const [r,th]=useSort(OPS.filter(o=>(o[0]+o[1]+o[2]).toLowerCase().includes(q.toLowerCase())&&(sf==='Все'||o[2]===sf)));
+  return h(Sec2,{t:'Операторы'},h('div',{className:'mb-4 flex flex-wrap gap-3'},h('input',{value:q,onChange:e=>setQ(e.target.value),placeholder:'Поиск по ФИО, станку, смене…',className:INP+' max-w-sm'}),h(Sel,{v:sf,set:setSf,opts:['Все','S01','S02']})),
+    h('div',{className:'overflow-x-auto'},h('table',{className:'w-full min-w-[720px] text-left text-sm'},h('thead',null,h('tr',{className:'text-xs uppercase tracking-wider text-slate-400'},['ФИО','Станок','Смена','План / факт','Эффективность','Базовый оклад'].map((c,i)=>th(c,[0,1,2,3,5,6][i])))),
+      h('tbody',null,r.length?r.map(o=>h('tr',{key:o[0],className:'border-t border-white/5 hover:bg-white/5'},h('td',{className:'px-3 py-3 font-semibold'},o[0]),h('td',{className:'px-3 py-3'},o[1]),h('td',{className:'px-3 py-3'},o[2]),h('td',{className:'px-3 py-3 text-slate-300'},o[4]+' / '+o[3]),h('td',{className:'w-48 px-3 py-3'},h(Meter,{l:'',v:o[5]})),h('td',{className:'px-3 py-3 font-semibold'},h('button',{onClick:()=>setSh(x=>!x),'aria-label':'Показать или скрыть оклад',className:'underline decoration-dotted'},sh?o[6]:'••• ••• ₸')))):h('tr',null,h('td',{colSpan:6,className:'px-3 py-10 text-center text-slate-400'},'Оператор не найден'))))));}
+function AiPage({notify}){
+ const [sc,setSc]=useState(0),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false),[ans,setAns]=useState('Задайте вопрос по показателям смены. Ответ будет сформирован AI-сервисом на основе доступных данных.');
+ const [err,setErr]=useState('');
+ const S=[['Убрать переналадку','+3 п.п. OEE','≈ +120 шт/смена'],['Резерв сырья','+5 п.п. OEE','≈ +210 шт/смена'],['Плановое ТО ночью','+2 п.п. OEE','≈ −40 мин простоя']];
+ async function ask(){if(!msg.trim()||busy)return;setBusy(true);setErr('');try{const res=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:msg.trim(),context:{source:'Демонстрационные данные прототипа; не телеметрия реального оборудования.',machines:[{id:'TPA-01',oee:78,availability:91,performance:89,quality:96},{id:'TPA-02',oee:64,availability:82,performance:84,quality:93}],downtime:[{reason:'Нет сырья',minutes:140},{reason:'Переналадка',minutes:65},{reason:'Поломка',minutes:48},{reason:'Перерыв',minutes:30}]}})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||('Ошибка сервера: '+res.status));if(!data.answer)throw new Error('Сервис не вернул ответ.');setAns(data.answer);setMsg('');}catch(e){setErr(e.message||'Не удалось связаться с AI-сервисом.');}finally{setBusy(false)}}
+ return h('div',{className:'grid gap-5 lg:grid-cols-2'},
+  h(Sec2,{t:'Predictive Maintenance · демо'},[['Шнек TPA-02',82],['Привод TPA-01',54],['Гидравлика TPA-02',31]].map(([l,v])=>h(Meter,{key:l,l:l+' · условный риск',v,c:v>70?RED:v>45?WARN:OK})),h('p',{className:'text-sm text-slate-400'},'Показатели демонстрационные. Не использовать как прогноз для реального оборудования.')),
+  h(Sec2,{t:'Root Cause Analysis · демо'},[['Нет сырья',46],['Переналадка',27],['Поломки',17],['Прочее',10]].map(([l,v])=>h(Meter,{key:l,l,v,c:WARN}))),
+  h(Sec2,{t:'Сценарии «что если» · допущения'},h('div',{className:'mb-3 flex flex-wrap gap-2'},S.map((s,i)=>h('button',{key:i,onClick:()=>setSc(i),className:CHIP(i===sc)},s[0]))),h('p',{className:'kpi text-3xl',style:{color:'#10B981'}},S[sc][1]),h('p',{className:'mt-1 text-sm text-slate-400'},S[sc][2])),
+  h(Sec2,{t:'NEXORA AI Assistant',cls:'lg:col-span-2'},h('p',{className:'mb-3 text-sm text-slate-400'},'AI-анализ показателей. Данные оборудования в текущей версии демонстрационные.'),h('div',{'aria-live':'polite',className:'mb-3 whitespace-pre-wrap rounded-lg bg-white/5 p-3 text-sm text-slate-200'},ans),err&&h('p',{className:'mb-3 text-sm text-red-400'},err),h('div',{className:'flex flex-wrap gap-2'},h('input',{value:msg,onChange:e=>setMsg(e.target.value),placeholder:'Например: какие причины простоев главные?',onKeyDown:e=>{if(e.key==='Enter')ask()},className:INP+' min-w-0 flex-1'}),h('button',{onClick:ask,disabled:busy||!msg.trim(),className:BR},busy?'Анализирую…':'Спросить AI'))),
+  h(Sec2,{t:'Повторяющиеся проблемы · демо'},[['Нехватка сырья на TPA-02','5 раз за неделю'],['Падение давления TPA-01','3 раза'],['Затяжная переналадка','4 раза']].map(([t,c])=>h('div',{key:t,className:'mb-2 flex justify-between text-sm'},h('span',null,t),h('span',{className:'text-slate-400'},c)))))
+}
+
+const H14=[66,70,72,69,75,78,74,71,73,77,79,72,68,71],L14=['15','16','17','18','19','20','21','22','23','24','25','26','27','28'];
+const ODATA=p=>p==='Месяц'?{d:Array.from({length:30},(_,i)=>64+(i*7)%16)}:{d:H14.slice(-({'Смена':4,'7 дней':7,'14 дней':14}[p])),lb:L14.slice(-({'Смена':4,'7 дней':7,'14 дней':14}[p]))};
+function Reports({notify}){const [pr,setPr]=useState('14 дней');const od=ODATA(pr);return h('div',{className:'space-y-5'},h('div',{className:'flex flex-wrap gap-2'},['Смена','7 дней','14 дней','Месяц'].map(p=>h('button',{key:p,onClick:()=>setPr(p),className:CHIP(p===pr)},p))),
+  h('div',{className:'grid gap-5 lg:grid-cols-2'},h(Sec2,{t:'История OEE · '+pr},h(Bars,{d:od.d,lb:od.lb,hh:130})),h(Sec2,{t:'История выработки, шт'},h(Bars,{d:[80,85,78,88,92,90,85],hh:130,c:'#60A5FA',lb:['Пн','Вт','Ср','Чт','Пт','Сб','Вс']}))),
+  h(Sec2,{t:'Отчёты'},[['Аналитика предприятия','за ноябрь'],['По станкам','TPA-01, TPA-02'],['По сменам','S01 / S02'],['По операторам','5 человек'],['История производительности','90 дней']].map(([t,s])=>h('div',{key:t,className:'flex flex-wrap items-center gap-3 border-t border-white/5 py-3 first:border-0'},h('div',{className:'min-w-0 flex-1'},h('p',{className:'font-semibold'},t),h('p',{className:'text-xs text-slate-400'},s)),['CSV для Excel'].map(f=>h('button',{key:f,onClick:()=>EXP(t+' · CSV',csv([['Станок','OEE %','Выпуск, шт','Простои'],...EQT.map(e=>[e[0],e[1],e[5],e[6]])])),className:BF+' !min-h-[44px]'},h(Ic,{n:'down',c:'h-4 w-4'}),f))))));}
+function Clock(){const [t,setT]=useState(new Date());useEffect(()=>{const i=setInterval(()=>setT(new Date()),1000);return()=>clearInterval(i)},[]);return h('span',{className:'tabular-nums text-sm text-slate-300'},t.toLocaleDateString('ru-RU')+' · '+t.toLocaleTimeString('ru-RU'))}
+function ManagerDashboard({go,notify}){
+  const [pg,setPg]=useState('ov'),[ld,setLd]=useState(false),[col,setCol]=useState(false),[bell,setBell]=useState(false),al=useAlerts();
+  const nav=id=>{setLd(true);setPg(id);setBell(false);setTimeout(()=>setLd(false),350)};
+  const P={ov:Overview,eq:Equip,op:Oper,ai:AiPage,rp:Reports,pl:Pilot}[pg],cur=MN.find(n=>n[0]===pg);
+  return h('div',{className:'flex min-h-screen'},
+    h('aside',{className:'sticky top-0 flex h-screen shrink-0 flex-col border-r border-[#2A3241] bg-black/30 p-2 transition-all '+(col?'w-16':'w-16 lg:w-60 lg:p-4')},
+      h('div',{className:'mb-6 flex items-center gap-3 px-1'},h(LogoRaduga,{s:36}),!col&&h('div',{className:'hidden lg:block'},h('p',{className:'text-sm font-bold'},'NEXORA Assistant'),h('p',{className:'text-xs text-slate-400'},'Руководитель'))),
+      MN.map(([id,ic,t])=>h('button',{key:id,title:t,onClick:()=>nav(id),className:'mb-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors '+(id===pg?'bg-[#10B981]/15 text-[#10B981] shadow-[inset_3px_0_0_#10B981]':'text-slate-300 hover:bg-white/5')},h(Ic,{n:ic}),!col&&h('span',{className:'hidden lg:inline'},t))),
+      h('button',{onClick:()=>setCol(!col),title:'Свернуть меню',className:'mt-auto hidden items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/5 lg:flex'},h(Ic,{n:col?'back':'menu',c:'h-5 w-5 '+(col?'rotate-180':'')}),!col&&'Свернуть'),
+      h('button',{onClick:()=>go('role'),title:'Сменить роль',className:'flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-300 hover:bg-white/5'},h(Ic,{n:'swap'}),!col&&h('span',{className:'hidden lg:inline'},'Сменить роль'))),
+    h('main',{className:'min-w-0 flex-1'},
+      h('div',{className:'sticky top-0 z-30 flex flex-wrap items-center gap-4 border-b border-[#2A3241] bg-[#0D1015]/90 px-4 py-3 md:px-8'},
+        h('h1',{className:'mr-auto text-xl font-extrabold tracking-tight'},cur[2]),h(Clock),h(Tag,{c:OK},'Смена S01'),h('span',{className:'inline-flex items-center gap-2 text-sm text-slate-300'},h(Dot,{c:OK,s:7}),'Онлайн'),
+        h('div',{className:'relative'},h('button',{onClick:()=>setBell(!bell),'aria-label':'Уведомления'+(al.unread?': непринятых '+al.unread:''),'aria-expanded':bell,className:BF+' !min-h-[44px] !px-3'},h(Ic,{n:'alert',c:'h-4 w-4'}),al.unread>0&&h('span',{className:'text-[#F87171]','aria-label':'Непринятых: '+al.unread},al.unread)),
+          bell&&h('div',{className:'glass absolute right-0 top-12 z-40 w-80 !bg-[#161B24] p-3 text-sm'},h('div',{className:'mb-2 flex items-center justify-between'},h('b',null,'Уведомления'),al.unread>0&&h('button',{onClick:()=>al.list.forEach(x=>x.ack||al.ack(x.id)),className:'text-xs text-slate-400 hover:text-white'},'Принять все')),al.list.length?al.list.slice(0,6).map(x=>h('div',{key:x.id,className:'flex items-start gap-2 border-b border-white/5 py-2 last:border-0 '+(x.ack?'opacity-60':'')},h(Dot,{c:x.lvl==='crit'?RED:WARN,s:8}),h('div',{className:'min-w-0 flex-1'},h('b',null,x.src),' ',x.txt,h('span',{className:'block text-xs text-slate-400'},new Date(x.t).toTimeString().slice(0,5))),!x.ack&&h('button',{onClick:()=>al.ack(x.id),className:'text-xs text-[#10B981]'},'Принять'))):h('p',{className:'py-2 text-slate-400'},'Новых нет. Здесь появятся поломки и остановки со всех устройств.'),h(PermBtn))),
+        h('div',{className:'flex h-9 w-9 items-center justify-center rounded-full bg-[#10B981]/15 text-xs font-bold text-[#10B981]'},'РП')),
+      h('div',{className:'px-4 py-6 md:px-8'},ld?h(Skel):h('div',{key:pg,className:'fade'},h(P,{go,notify})))));
+}
+
+/* ---------- Приложение ---------- */
+function App(){
+  const hs=()=>({master:'master',manager:'manager'}[location.hash.slice(1)]||'role');
+  const [screen,s0]=useState(hs),[toast,setToast]=useState(''),[modal,setModal]=useState(null),tm=React.useRef();
+  const go=x=>{s0(x);try{history.replaceState(null,'',x==='role'?location.pathname+location.search:'#'+x)}catch(e){}scrollTo(0,0)};
+  useEffect(()=>{const f=()=>s0(hs());addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
+  useEffect(()=>{document.title={role:'NEXORA Assistant · RADUGA KDR',master:'Мастер смены · NEXORA Assistant',manager:'Руководитель · NEXORA Assistant'}[screen]},[screen]);
+  EXP=(t,x)=>setModal({t,x});
+  const notify=m=>{setToast(m);clearTimeout(tm.current);tm.current=setTimeout(()=>setToast(''),2600)};
+  const Screen={role:RoleSelect,master:Workspace,manager:ManagerDashboard}[screen];
+  return h(Boundary,null,h('div',null,h(Screen,{key:screen,go,notify}),h(AlertHost,{screen}),
+    h('div',{role:'status','aria-live':'polite',className:'pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 md:bottom-6'},toast&&h('div',{className:'glass slide-up px-5 py-3 text-sm font-medium'},toast)),
+    modal&&h(Modal,{m:modal,close:()=>setModal(null)})));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
